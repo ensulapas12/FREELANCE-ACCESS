@@ -32,7 +32,7 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
 
   return (
     <div
-      className={`relative overflow-hidden bg-gradient-to-br from-[#FBE7A6] via-[#E8F4FD] to-[#DFF5E8] ${aspectClass} ${className}`}
+      className={`relative w-full overflow-hidden bg-gradient-to-br from-[#FBE7A6] via-[#E8F4FD] to-[#DFF5E8] ${aspectClass} ${className}`}
     >
       {!hasError && (
         <img
@@ -42,7 +42,7 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
           referrerPolicy="no-referrer"
           onLoad={() => setIsLoaded(true)}
           onError={() => setHasError(true)}
-          className={`h-full w-full object-cover transition-all duration-500 ease-out ${
+          className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out ${
             isLoaded ? 'opacity-100' : 'opacity-0'
           } ${imgClassName}`}
         />

@@ -83,21 +83,21 @@ export const AboutAndHubSection: React.FC = () => {
               transition={{ type: 'spring', stiffness: 220, damping: 22 }}
               className="lg:col-span-5 flex flex-col gap-6"
             >
-              <div className="group flex-1 rounded-[32px] border-[6px] border-white bg-white p-2.5 shadow-[0_14px_32px_rgba(47,47,47,0.12)] outline outline-2 outline-[#2F2F2F]/20">
+              <div className="group flex flex-1 w-full min-w-0 flex-col overflow-hidden rounded-[32px] border-[6px] border-white bg-white p-2.5 shadow-[0_14px_32px_rgba(47,47,47,0.12)] outline outline-2 outline-[#2F2F2F]/20">
                 <ResilientImage
                   src={ABOUT_CONTENT.photo.url}
                   alt={ABOUT_CONTENT.photo.alt}
                   fallbackLabel={ABOUT_CONTENT.photo.fallbackLabel}
-                  aspectClass="aspect-[4/3] lg:h-full lg:min-h-[300px]"
-                  className="rounded-3xl"
-                  imgClassName="group-hover:scale-105"
+                  aspectClass="aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[340px]"
+                  className="w-full rounded-3xl"
+                  imgClassName="object-[55%_25%] group-hover:scale-105"
                   overlayScrim
                 >
-                  <div className="absolute inset-x-0 bottom-0 p-5">
+                  <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
                     <span className="inline-block rounded-full bg-[#FFC93C] px-3 py-0.5 text-[11px] font-black uppercase text-[#2F2F2F] border border-[#2F2F2F]">
                       Naga City Digital Workforce
                     </span>
-                    <p className="mt-1.5 font-display text-lg text-white drop-shadow">
+                    <p className="mt-1.5 font-display text-base sm:text-lg text-white leading-snug drop-shadow">
                       Structured support for sustainable digital careers
                     </p>
                   </div>

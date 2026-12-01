@@ -48,7 +48,7 @@ export const Footer: React.FC = () => {
                 {SITE_META.tagline}
               </p>
               <span className="inline-block rounded-full border border-[#2F2F2F] bg-[#FBE7A6] px-3.5 py-1 text-xs font-black text-[#2F2F2F]">
-                A proposed program of the {SITE_META.implementingPartner}
+                A proposed program for Freelancers in Naga City
               </span>
 
               {/* Mini Partner Logos Strip */}
