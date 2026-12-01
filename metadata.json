@@ -1,0 +1,6 @@
+{
+  "name": "FREELANCE ACCESS — Naga City",
+  "description": "A proposed support program empowering online freelancers in Naga City through digital resources, government services, financial education, and community support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
