@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Clock, ExternalLink, MapPin } from 'lucide-react';
-import { motion, useInView } from 'motion/react';
+import { useInView } from 'motion/react';
 import { HUB_DETAILS } from '../data/programData';
 import { ConfettiCanvas } from './ConfettiCanvas';
 import { CutoutHeading, WavyDivider } from './PosterPrimitives';
@@ -56,13 +56,7 @@ export const VisitHubSection: React.FC = () => {
         </div>
 
         {/* Single Unified Hub Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.3 }}
-          className="mt-4 sm:mt-7 overflow-hidden rounded-[24px] sm:rounded-[28px] border-[2.5px] border-[#2F2F2F] bg-white p-4 sm:p-6 shadow-[4px_4px_0_#2F2F2F] md:shadow-[6px_6px_0_#2F2F2F]"
-        >
+        <div className="mt-4 sm:mt-7 overflow-hidden rounded-[24px] sm:rounded-[28px] border-[2.5px] border-[#2F2F2F] bg-white p-4 sm:p-6 shadow-[4px_4px_0_#2F2F2F] md:shadow-[6px_6px_0_#2F2F2F]">
           {/* Mobile flows: Photo + Address/Hours -> Map (220px) -> Full-width Register CTA; Desktop: Left column (Photo+Address+CTA), Right column (Map) */}
           <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-12 items-start">
             {/* Photo + Address + Hours */}
@@ -191,7 +185,7 @@ export const VisitHubSection: React.FC = () => {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       <WavyDivider

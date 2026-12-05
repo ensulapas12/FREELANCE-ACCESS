@@ -8,6 +8,7 @@ import {
   HeartHandshake,
   IdCard,
   Landmark,
+  Laptop,
   PiggyBank,
   Repeat,
   Scale,
@@ -24,6 +25,7 @@ import {
   PROPOSED_ENHANCEMENTS,
   PROTECTION_SUPPORT_CARDS,
   ProtectionSupportCard,
+  WORKSPACE_CARD,
 } from '../data/programData';
 import { CutoutHeading, WavyDivider, useDesktopMotion } from './PosterPrimitives';
 import { MobileCarouselDots, useSwipeCarousel } from './MobileCarouselDots';
@@ -32,6 +34,7 @@ const CARD_ICONS: Record<ProtectionSupportCard['iconName'], React.ReactNode> = {
   Landmark: <Landmark className="h-7 w-7" />,
   PiggyBank: <PiggyBank className="h-7 w-7" />,
   Scale: <Scale className="h-7 w-7" />,
+  Laptop: <Laptop className="h-7 w-7" />,
 };
 
 const ENHANCEMENT_ICONS: Record<EnhancementItem['iconName'], React.ReactNode> = {
@@ -48,6 +51,11 @@ const ENHANCEMENT_ICONS: Record<EnhancementItem['iconName'], React.ReactNode> = 
   Award: <Award className="h-4 w-4" />,
 };
 
+const ALL_CORE_CARDS: ProtectionSupportCard[] = [
+  ...PROTECTION_SUPPORT_CARDS,
+  WORKSPACE_CARD,
+];
+
 export const ProtectionSupportSection: React.FC = () => {
   const [showAllMobile, setShowAllMobile] = useState(false);
   const [activeMobileTab, setActiveMobileTab] = useState<string>(
@@ -62,7 +70,7 @@ export const ProtectionSupportSection: React.FC = () => {
     activeIndex: activeCardIdx,
     handleScroll: handleCardsScroll,
     scrollToIndex: scrollToCard,
-  } = useSwipeCarousel(PROTECTION_SUPPORT_CARDS.length);
+  } = useSwipeCarousel(ALL_CORE_CARDS.length);
 
   return (
     <section
@@ -70,7 +78,7 @@ export const ProtectionSupportSection: React.FC = () => {
       ref={sectionRef}
       className="relative scroll-mt-24 overflow-x-clip bg-gradient-to-br from-[#EAF4FC] via-[#E4F2FD] to-[#F4F9FE] pt-8 sm:pt-14"
     >
-      {/* Subtle Shimmer Highlight Layer behind the 3 core cards (desktop only, paused off-screen) */}
+      {/* Subtle Shimmer Highlight Layer behind the core cards (desktop only, paused off-screen) */}
       <div
         aria-hidden="true"
         className="pointer-events-none hidden md:block absolute inset-x-0 top-20 mx-auto h-80 max-w-5xl"
@@ -86,7 +94,7 @@ export const ProtectionSupportSection: React.FC = () => {
         />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
+      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6">
         <div className="max-w-3xl space-y-2 sm:space-y-3">
           <CutoutHeading
             text="Protection & Support"
@@ -97,65 +105,56 @@ export const ProtectionSupportSection: React.FC = () => {
           </p>
         </div>
 
-        {/* 4 Challenges Addressed Chips (1 horizontal swipeable row on mobile, wrapping on desktop) */}
+        {/* 4 Challenges Addressed Chips */}
         <ul
           aria-label="Freelancing challenges addressed"
           className="no-scrollbar mt-4 sm:mt-5 -mx-4 px-4 py-1 flex flex-nowrap items-center gap-2.5 overflow-x-auto snap-x snap-mandatory md:mx-0 md:px-0 md:py-0 md:flex-wrap md:overflow-visible"
         >
-          {CHALLENGES_ADDRESSED.map((challenge, idx) => (
-            <motion.li
+          {CHALLENGES_ADDRESSED.map((challenge) => (
+            <li
               key={challenge}
-              initial={{ opacity: 0, y: 10 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.25 }}
-              transition={{ duration: 0.25, delay: desktopMotion ? idx * 0.04 : 0 }}
               className="shrink-0 snap-start rounded-xl border-2 border-[#2F2F2F] bg-[#FBE7A6] px-3.5 py-1.5 text-[13px] sm:text-sm font-extrabold text-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F] whitespace-nowrap"
             >
               {challenge}
-            </motion.li>
+            </li>
           ))}
         </ul>
 
-        {/* 3 Core Protection & Support Cards (85%-wide swipe carousel on mobile, 3-col grid on desktop) */}
+        {/* 4 Core Protection & Support Cards (mobile swipe carousel -> 2x2 tablet -> 4-col row >=1200px) */}
         <div
           ref={cardsScrollRef}
           onScroll={handleCardsScroll}
-          className="no-scrollbar mt-5 sm:mt-8 -mx-4 px-4 pb-2 flex flex-nowrap items-stretch gap-4 overflow-x-auto snap-x snap-mandatory md:mx-0 md:px-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:pr-1 md:pb-1"
+          className="no-scrollbar mt-5 sm:mt-8 -mx-4 px-4 pb-2 flex flex-nowrap items-stretch gap-4 overflow-x-auto snap-x snap-mandatory md:mx-0 md:px-0 md:grid md:grid-cols-2 min-[1200px]:grid-cols-4 md:gap-5 min-[1200px]:gap-4 md:overflow-visible md:pr-1 md:pb-1"
         >
-          {PROTECTION_SUPPORT_CARDS.map((card, idx) => (
+          {ALL_CORE_CARDS.map((card, idx) => (
             <motion.article
               key={card.id}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{
-                duration: 0.32,
-                delay: desktopMotion ? idx * 0.06 : 0,
-                ease: [0.16, 1, 0.3, 1],
-              }}
               whileHover={
                 desktopMotion
                   ? { y: -6, rotate: idx % 2 === 0 ? -1.2 : 1.2 }
                   : undefined
               }
-              className="group desktop-card-tilt flex w-[85vw] max-w-[330px] shrink-0 snap-center md:w-auto md:max-w-none min-w-0 flex-col justify-between overflow-hidden rounded-[24px] sm:rounded-[26px] border-[2.5px] border-[#2F2F2F] bg-white shadow-[4px_4px_0_#2F2F2F] md:shadow-[5px_5px_0_#2F2F2F]"
+              className="group desktop-card-tilt flex h-full w-[85vw] max-w-[330px] shrink-0 snap-center md:w-auto md:max-w-none min-w-0 flex-col overflow-hidden rounded-[24px] sm:rounded-[26px] border-[2.5px] border-[#2F2F2F] bg-white shadow-[4px_4px_0_#2F2F2F] md:shadow-[5px_5px_0_#2F2F2F]"
             >
               <div
-                className="h-2.5 sm:h-3 w-full border-b-2 border-[#2F2F2F]"
+                className="h-2.5 sm:h-3 w-full shrink-0 border-b-2 border-[#2F2F2F]"
                 style={{ backgroundColor: card.accentColor }}
               />
-              <div className="flex flex-1 flex-col justify-between p-4 sm:p-6 space-y-4 sm:space-y-5">
-                <div className="min-w-0 space-y-2.5 sm:space-y-3">
+              <div className="flex flex-1 flex-col justify-between p-5 space-y-4">
+                <div className="min-w-0 space-y-2.5">
                   <div
-                    className="inline-flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-2xl border-2 border-[#2F2F2F] text-white shadow-[3px_3px_0_#2F2F2F] transition-transform duration-200 md:group-hover:scale-110 md:group-hover:-translate-y-0.5"
-                    style={{ backgroundColor: card.accentColor }}
+                    className="inline-flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl border-2 border-[#2F2F2F] shadow-[3px_3px_0_#2F2F2F] transition-transform duration-200 md:group-hover:scale-110 md:group-hover:-translate-y-0.5"
+                    style={{
+                      backgroundColor: card.iconBgColor ?? card.accentColor,
+                      color: card.iconTextColor ?? '#FFFFFF',
+                    }}
                   >
                     {CARD_ICONS[card.iconName]}
                   </div>
-                  <h3 className="font-display text-xl sm:text-2xl text-[#2F2F2F] leading-snug">
+                  <h3 className="font-display text-[19px] sm:text-xl min-[1200px]:text-[19px] text-[#2F2F2F] leading-snug">
                     {card.title}
                   </h3>
-                  <p className="text-base font-semibold leading-relaxed text-[#2F2F2F]">
+                  <p className="text-[15px] font-semibold leading-relaxed text-[#2F2F2F]">
                     {card.description}
                   </p>
                 </div>
@@ -173,22 +172,16 @@ export const ProtectionSupportSection: React.FC = () => {
           ))}
         </div>
 
-        {/* Mobile Carousel Dots */}
+        {/* Mobile Carousel Dots (4 cards) */}
         <MobileCarouselDots
-          total={PROTECTION_SUPPORT_CARDS.length}
+          total={ALL_CORE_CARDS.length}
           activeIndex={activeCardIdx}
           onSelect={scrollToCard}
           label="Protection and Support cards"
         />
 
         {/* Freelancer Protection & Support Program (Mobile two-tab segmented control; Desktop two columns) */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.12 }}
-          transition={{ duration: 0.3 }}
-          className="mt-6 sm:mt-10 border-t-2 border-dashed border-[#2F2F2F]/20 pt-6 sm:pt-8"
-        >
+        <div className="mt-6 sm:mt-10 border-t-2 border-dashed border-[#2F2F2F]/20 pt-6 sm:pt-8">
           <div className="space-y-1.5">
             <h3 className="font-display text-xl sm:text-2xl text-[#2F2F2F]">
               {PROPOSED_ENHANCEMENTS.heading}
@@ -286,7 +279,7 @@ export const ProtectionSupportSection: React.FC = () => {
               {showAllMobile ? 'Show fewer' : 'Show all'}
             </button>
           </div>
-        </motion.div>
+        </div>
       </div>
 
       <WavyDivider fill="#F6F5F1" className="mt-8 sm:mt-12" />

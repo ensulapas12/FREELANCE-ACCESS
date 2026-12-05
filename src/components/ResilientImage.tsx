@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
-import { Laptop, Sparkles } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Laptop } from 'lucide-react';
 
 interface ResilientImageProps {
   src: string;
   alt: string;
   fallbackLabel: string;
+  fallbackBgColor?: string;
   width?: number;
   height?: number;
   loading?: 'eager' | 'lazy';
@@ -19,12 +20,14 @@ interface ResilientImageProps {
 /**
  * ResilientImage
  * Reserves explicit aspect-ratio and width/height to prevent layout shift,
- * animates opacity only on load, and defaults to lazy async decoding below the hero.
+ * keeps a solid/pastel fallback background behind every photo box,
+ * never hides the img element at opacity 0, and shows fallback UI only on load error.
  */
 export const ResilientImage: React.FC<ResilientImageProps> = ({
   src,
   alt,
   fallbackLabel,
+  fallbackBgColor = '#EAF4FC',
   width,
   height,
   loading = 'lazy',
@@ -36,14 +39,24 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
   children,
 }) => {
   const [hasError, setHasError] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement | null>(null);
+
+  useEffect(() => {
+    setHasError(false);
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0) {
+      setHasError(true);
+    }
+  }, [src]);
 
   return (
     <div
-      className={`relative w-full overflow-hidden bg-gradient-to-br from-[#FBE7A6] via-[#E8F4FD] to-[#DFF5E8] ${aspectClass} ${className}`}
+      style={{ backgroundColor: fallbackBgColor }}
+      className={`relative w-full overflow-hidden ${aspectClass} ${className}`}
     >
       {!hasError && (
         <img
+          ref={imgRef}
           src={src}
           alt={alt}
           width={width}
@@ -52,32 +65,18 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
           decoding="async"
           fetchPriority={fetchPriority}
           referrerPolicy="no-referrer"
-          onLoad={() => setIsLoaded(true)}
           onError={() => setHasError(true)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ease-out ${
-            isLoaded || loading === 'eager' ? 'opacity-100' : 'opacity-0'
-          } ${imgClassName}`}
+          className={`absolute inset-0 h-full w-full object-cover opacity-100 ${imgClassName}`}
         />
       )}
 
-      {/* Bright festival fallback layer */}
-      {(hasError || (!isLoaded && loading !== 'eager')) && (
+      {hasError && (
         <div
-          aria-hidden={!hasError}
-          className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#FBE7A6] via-[#E8F4FD] to-[#D6F3E2]"
+          className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center"
+          style={{ backgroundColor: fallbackBgColor }}
         >
-          <svg
-            className="absolute inset-0 h-full w-full opacity-35"
-            viewBox="0 0 400 300"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle cx="330" cy="60" r="78" stroke="#1F5FBF" strokeWidth="2" strokeDasharray="6 6" />
-            <circle cx="70" cy="240" r="60" stroke="#1E9E4A" strokeWidth="2" />
-            <path d="M0 180 Q 150 120 400 200" stroke="#E0583A" strokeWidth="1.5" strokeOpacity="0.4" />
-          </svg>
           <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#2F2F2F] bg-white text-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F] mb-3">
-            {hasError ? <Laptop className="h-6 w-6" /> : <Sparkles className="h-5 w-5" />}
+            <Laptop className="h-6 w-6" />
           </div>
           <span className="relative z-10 text-[13px] md:text-xs font-extrabold tracking-wide text-[#2F2F2F]">
             {fallbackLabel}

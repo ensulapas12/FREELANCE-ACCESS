@@ -68,15 +68,12 @@ export const CutoutHeading: React.FC<CutoutHeadingProps> = ({
   const words = text.split(' ');
   const Tag = as;
   const desktopMotion = useDesktopMotion();
+  const headingRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(headingRef, { once: true, amount: 0.15 });
   let globalIdx = 0;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 10 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.28, ease: 'easeOut' }}
-    >
+    <div ref={headingRef}>
       <Tag
         aria-label={text}
         className={`font-display leading-[1.08] tracking-tight flex flex-wrap max-w-full ${
@@ -114,9 +111,20 @@ export const CutoutHeading: React.FC<CutoutHeadingProps> = ({
                 <motion.span
                   key={`${char}-${cIdx}-${idx}`}
                   aria-hidden="true"
-                  initial={{ opacity: 0, scale: 0.65, rotate: rot - 8, y: 12 }}
-                  whileInView={{ opacity: 1, scale: 1, rotate: rot, y: yOff }}
-                  viewport={{ once: true, amount: 0.25 }}
+                  initial={false}
+                  animate={
+                    inView
+                      ? {
+                          scale: [0.78, 1],
+                          rotate: [rot - 6, rot],
+                          y: [yOff + 10, yOff],
+                        }
+                      : {
+                          scale: 1,
+                          rotate: rot,
+                          y: yOff,
+                        }
+                  }
                   whileHover={{
                     scale: 1.12,
                     rotate: rot * -1.35,
@@ -127,7 +135,7 @@ export const CutoutHeading: React.FC<CutoutHeadingProps> = ({
                     type: 'spring',
                     stiffness: 340,
                     damping: 20,
-                    delay: Math.min(idx * 0.018, 0.34),
+                    delay: inView ? Math.min(idx * 0.018, 0.34) : 0,
                   }}
                   style={{
                     color,
@@ -142,7 +150,7 @@ export const CutoutHeading: React.FC<CutoutHeadingProps> = ({
           </span>
         ))}
       </Tag>
-    </motion.div>
+    </div>
   );
 };
 

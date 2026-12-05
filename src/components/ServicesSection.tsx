@@ -33,17 +33,19 @@ export const ServicesSection: React.FC = () => {
           onScroll={handleScroll}
           className="no-scrollbar mt-5 sm:mt-7 -mx-4 px-4 pb-2 flex flex-nowrap items-stretch gap-4 overflow-x-auto snap-x snap-mandatory md:mx-0 md:px-0 md:flex-wrap md:justify-center md:gap-5 md:overflow-visible md:pr-1 md:pb-1"
         >
-          {PROGRAM_SERVICES.map((service, idx) => (
+          {PROGRAM_SERVICES.map((service, idx) => {
+            const photoFallbackBg =
+              service.accentColor === '#1E9E4A'
+                ? '#E9F7EF'
+                : service.accentColor === '#E8655A'
+                  ? '#FDECEA'
+                  : service.accentColor === '#FFC93C'
+                    ? '#FFF4CC'
+                    : '#EAF4FC';
+
+            return (
             <motion.article
               key={service.id}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{
-                duration: 0.3,
-                delay: desktopMotion ? idx * 0.05 : 0,
-                ease: [0.16, 1, 0.3, 1],
-              }}
               whileHover={
                 desktopMotion
                   ? { y: -6, rotate: idx % 2 === 0 ? -1 : 1 }
@@ -63,9 +65,10 @@ export const ServicesSection: React.FC = () => {
                   src={service.photoUrl}
                   alt={service.photoAlt}
                   fallbackLabel={service.fallbackLabel}
+                  fallbackBgColor={photoFallbackBg}
                   width={service.width}
                   height={service.height}
-                  loading="lazy"
+                  loading="eager"
                   aspectClass="h-[140px] md:h-auto md:aspect-[16/10]"
                   className="border-b-2 border-[#2F2F2F]"
                   imgClassName={`transition-transform duration-300 ease-out md:group-hover:scale-105 ${service.imgClassName ?? ''}`}
@@ -99,7 +102,8 @@ export const ServicesSection: React.FC = () => {
                 </p>
               </div>
             </motion.article>
-          ))}
+            );
+          })}
         </div>
 
         {/* Mobile Carousel Dots */}

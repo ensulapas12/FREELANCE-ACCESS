@@ -89,12 +89,8 @@ export const HowItWorksSection: React.FC = () => {
             {ACCESS_STEPS.map((item, idx) => {
               const isWaveLifted = !reducedMotion && tilesInView && waveIdx === idx;
               return (
-                <motion.div
+                <div
                   key={`${item.letter}-${item.word}`}
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.28, delay: desktopMotion ? idx * 0.04 : 0 }}
                   className="flex w-[70vw] max-w-[265px] shrink-0 snap-center md:w-auto md:max-w-none min-w-0"
                 >
                   <motion.div
@@ -130,42 +126,28 @@ export const HowItWorksSection: React.FC = () => {
                       </p>
                     </div>
                   </motion.div>
-                </motion.div>
+                </div>
               );
             })}
           </div>
         </div>
 
         {/* Proposed Program Activities: Compact single-column list on mobile */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.3 }}
-          className="mt-5 sm:mt-8 rounded-[24px] sm:rounded-[26px] border-[2.5px] border-[#2F2F2F] bg-[#FBE7A6] p-4 sm:p-6 shadow-[4px_4px_0_#2F2F2F] md:shadow-[5px_5px_0_#2F2F2F]"
-        >
+        <div className="mt-5 sm:mt-8 rounded-[24px] sm:rounded-[26px] border-[2.5px] border-[#2F2F2F] bg-[#FBE7A6] p-4 sm:p-6 shadow-[4px_4px_0_#2F2F2F] md:shadow-[5px_5px_0_#2F2F2F]">
           <h3 className="font-display text-xl sm:text-2xl text-[#2F2F2F]">
             Proposed Program Activities
           </h3>
           <ul className="mt-3 sm:mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
-            {PROGRAM_ACTIVITIES.map((activity, idx) => (
+            {PROGRAM_ACTIVITIES.map((activity) => (
               <li
                 key={activity}
                 className="flex items-start gap-2.5 text-[15px] sm:text-base font-bold leading-snug text-[#2F2F2F]"
               >
-                <motion.svg
+                <svg
                   viewBox="0 0 24 24"
                   aria-hidden="true"
                   className="mt-0.5 h-5 w-5 sm:h-6 sm:w-6 shrink-0"
                   fill="none"
-                  initial={{ opacity: 0, scale: desktopMotion ? 0.65 : 1 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    duration: 0.25,
-                    delay: desktopMotion ? 0.06 + idx * 0.07 : 0,
-                    ease: 'easeOut',
-                  }}
                 >
                   <circle
                     cx="12"
@@ -182,12 +164,12 @@ export const HowItWorksSection: React.FC = () => {
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-                </motion.svg>
+                </svg>
                 <span className="min-w-0 flex-1">{activity}</span>
               </li>
             ))}
           </ul>
-        </motion.div>
+        </div>
       </div>
 
       <WavyDivider fill="#EAF4FC" className="mt-8 sm:mt-12" />

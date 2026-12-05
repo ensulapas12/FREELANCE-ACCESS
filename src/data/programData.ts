@@ -88,8 +88,10 @@ export interface ProtectionSupportCard {
   title: string;
   description: string;
   outcome: string;
-  iconName: 'Landmark' | 'PiggyBank' | 'Scale';
+  iconName: 'Landmark' | 'PiggyBank' | 'Scale' | 'Laptop';
   accentColor: string;
+  iconBgColor?: string;
+  iconTextColor?: string;
 }
 
 export const PROTECTION_SUPPORT_CARDS: ProtectionSupportCard[] = [
@@ -122,6 +124,18 @@ export const PROTECTION_SUPPORT_CARDS: ProtectionSupportCard[] = [
     accentColor: '#E0583A',
   },
 ];
+
+export const WORKSPACE_CARD: ProtectionSupportCard = {
+  id: 'free-workspace',
+  title: 'Free Workspace & Equipment',
+  description:
+    'Use designated workstations, computers, laptops, and internet facilities at the Naga City Digital Innovation Hub, planned for 24/7 access to support flexible working schedules.',
+  outcome: 'Improved access to digital equipment and working facilities.',
+  iconName: 'Laptop',
+  accentColor: '#FFC93C',
+  iconBgColor: '#8AD3F4',
+  iconTextColor: '#2F2F2F',
+};
 
 export interface EnhancementItem {
   title: string;

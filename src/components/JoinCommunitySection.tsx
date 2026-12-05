@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { CheckCircle2, Send } from 'lucide-react';
-import { motion } from 'motion/react';
 import { ConfettiCanvas } from './ConfettiCanvas';
 import { CutoutHeading, WavyDivider } from './PosterPrimitives';
 
@@ -61,13 +60,7 @@ export const JoinCommunitySection: React.FC = () => {
         </div>
 
         {/* Simple Sticker-Style Form Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.3 }}
-          className="relative mx-auto mt-4 sm:mt-6 max-w-xl overflow-visible rounded-[24px] sm:rounded-[28px] border-[2.5px] border-[#2F2F2F] bg-white p-4 sm:p-7 shadow-[4px_4px_0_#2F2F2F] md:shadow-[6px_6px_0_#2F2F2F]"
-        >
+        <div className="relative mx-auto mt-4 sm:mt-6 max-w-xl overflow-visible rounded-[24px] sm:rounded-[28px] border-[2.5px] border-[#2F2F2F] bg-white p-4 sm:p-7 shadow-[4px_4px_0_#2F2F2F] md:shadow-[6px_6px_0_#2F2F2F]">
           {status === 'success' ? (
             <div className="relative py-6 text-center space-y-3">
               <ConfettiCanvas burstKey={burstKey} particleCount={36} />
@@ -179,7 +172,7 @@ export const JoinCommunitySection: React.FC = () => {
               </button>
             </form>
           )}
-        </motion.div>
+        </div>
       </div>
 
       <WavyDivider fill="#E9F7EF" className="mt-8 sm:mt-12" />
