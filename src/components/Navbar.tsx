@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
+import { SITE_META } from '../data/programData';
+import { getNavbarClearance, scrollToSectionId } from '../utils/scrollNavigation';
 
 export interface NavItem {
   id: string;
@@ -9,105 +11,181 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Home', href: '#home' },
-  { id: 'about', label: 'About', href: '#about' },
+  { id: 'protection-support', label: 'Protection & Support', href: '#protection-support' },
   { id: 'services', label: 'Services', href: '#services' },
   { id: 'partners', label: 'Partners', href: '#partners' },
-  { id: 'how-it-works', label: 'How It Works', href: '#how-it-works' },
-  { id: 'outcomes', label: 'Outcomes', href: '#outcomes' },
+  { id: 'visit-the-hub', label: 'Visit the Hub', href: '#visit-the-hub' },
+];
+
+const OBSERVED_SECTION_IDS = [
+  'protection-support',
+  'services',
+  'partners',
+  'how-it-works',
+  'join',
+  'visit-the-hub',
 ];
 
 export const Navbar: React.FC = () => {
-  const [activeId, setActiveId] = useState<string>('home');
-  const [scrolled, setScrolled] = useState(false);
+  const [activeId, setActiveId] = useState<string>('');
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  // IntersectionObserver scroll-spy with rootMargin matching sticky navbar height
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 18);
+    if (typeof window === 'undefined' || !('IntersectionObserver' in window)) return;
 
-      const scrollPos = window.scrollY + 150;
-      const sections = [...NAV_ITEMS, { id: 'join-community', label: 'Join Community', href: '#join-community' }];
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = document.getElementById(sections[i].id);
-        if (el && el.offsetTop <= scrollPos) {
-          setActiveId(sections[i].id);
-          break;
+    const navH = getNavbarClearance();
+    const visibleSet = new Set<string>();
+
+    const updateActive = () => {
+      if (window.scrollY < 100) {
+        setActiveId('');
+        return;
+      }
+      // Highlight matching navbar link for the topmost visible observed section
+      for (const id of OBSERVED_SECTION_IDS) {
+        if (visibleSet.has(id)) {
+          if (NAV_ITEMS.some((n) => n.id === id)) {
+            setActiveId(id);
+          } else if (id === 'how-it-works' || id === 'join') {
+            setActiveId('partners');
+          }
+          return;
         }
       }
     };
 
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            visibleSet.add(entry.target.id);
+          } else {
+            visibleSet.delete(entry.target.id);
+          }
+        }
+        updateActive();
+      },
+      {
+        rootMargin: `-${Math.round(navH + 20)}px 0px -55% 0px`,
+        threshold: 0,
+      }
+    );
+
+    for (const id of OBSERVED_SECTION_IDS) {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    }
+
+    const onScrollTop = () => {
+      if (window.scrollY < 100) setActiveId('');
+    };
+    window.addEventListener('scroll', onScrollTop, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScrollTop);
+    };
   }, []);
 
+  // Lock page scroll while mobile slide-down menu is open
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setMobileOpen(false);
     };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+    window.addEventListener('keydown', onKeyDown);
 
-  useEffect(() => {
-    if (mobileOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
     return () => {
-      document.body.style.overflow = '';
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
     };
   }, [mobileOpen]);
 
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
-    setActiveId(id);
-    setMobileOpen(false);
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: 'smooth' });
-    } else if (id === 'home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (NAV_ITEMS.some((item) => item.id === id)) {
+      setActiveId(id);
+    }
+
+    if (mobileOpen) {
+      setMobileOpen(false);
+      window.requestAnimationFrame(() => {
+        scrollToSectionId(id);
+      });
+    } else {
+      scrollToSectionId(id);
     }
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full px-3 pt-3 sm:px-6 pointer-events-none">
+    <header
+      id="site-navbar"
+      className="sticky top-0 z-50 w-full px-4 pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-6 pointer-events-none"
+    >
+      {/* Outside-tap backdrop for mobile slide-down menu */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            key="mobile-nav-backdrop"
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setMobileOpen(false)}
+            className="pointer-events-auto fixed inset-0 z-0 bg-[#2F2F2F]/25 lg:hidden"
+          />
+        )}
+      </AnimatePresence>
+
       <div
-        className={`relative z-50 pointer-events-auto mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-3 rounded-full border-2 border-[#2F2F2F] bg-[#F6F5F1]/95 px-4 sm:px-6 backdrop-blur-md transition-shadow duration-200 ${
-          scrolled ? 'shadow-[0_6px_0_#2F2F2F]' : 'shadow-[0_4px_0_#2F2F2F]'
-        }`}
+        id="site-navbar-bar"
+        className="relative z-10 pointer-events-auto mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-3 sm:gap-8 rounded-full border-2 border-[#2F2F2F] bg-[#F6F5F1] px-3.5 sm:px-6 shadow-[0_4px_0_#2F2F2F]"
       >
-        {/* Zone 1: Brand Wordmark */}
+        {/* Zone 1: Logo + Brand Title */}
         <a
           href="#home"
-          onClick={(e) => handleLinkClick(e, 'home')}
-          className="font-display text-base min-[360px]:text-lg sm:text-xl tracking-tight text-[#1F5FBF] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1F5FBF] rounded-sm"
+          onClick={(e) => handleNavClick(e, 'home')}
+          className="inline-flex min-w-0 items-center gap-2 whitespace-nowrap rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1F5FBF]"
         >
-          FREELANCE ACCESS
+          <img
+            src="/favicon-32x32.png"
+            alt="FREELANCE ACCESS logo"
+            width={28}
+            height={28}
+            loading="eager"
+            decoding="async"
+            className="h-7 w-7 shrink-0 rounded-lg border border-[#2F2F2F]/25 object-cover"
+          />
+          <span className="truncate font-display text-base sm:text-xl tracking-tight text-[#1F5FBF]">
+            {SITE_META.brand}
+          </span>
         </a>
 
-        {/* Zone 2: Clean single-line text links */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6">
+        {/* Zone 2: 4 Clean Single-Line Nav Links with Animated Green Underline */}
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.id;
             return (
               <a
                 key={item.id}
                 href={item.href}
-                onClick={(e) => handleLinkClick(e, item.id)}
-                className={`relative py-1.5 text-sm font-extrabold whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1F5FBF] rounded-sm ${
+                onClick={(e) => handleNavClick(e, item.id)}
+                className={`relative py-2 text-sm font-extrabold whitespace-nowrap shrink-0 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1F5FBF] ${
                   isActive ? 'text-[#1F5FBF]' : 'text-[#2F2F2F]/80 hover:text-[#2F2F2F]'
                 }`}
               >
                 {item.label}
                 {isActive && (
                   <motion.span
-                    layoutId="nav-pill-underline"
+                    layoutId="nav-active-underline"
                     transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-                    className="absolute inset-x-0 -bottom-0.5 h-1 rounded-full bg-[#1E9E4A]"
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-1 rounded-full bg-[#1E9E4A]"
                   />
                 )}
               </a>
@@ -115,70 +193,66 @@ export const Navbar: React.FC = () => {
           })}
         </nav>
 
-        {/* Zone 3: Black Pill Primary CTA (desktop) + Mobile Hamburger Toggle */}
+        {/* Zone 3: Black Pill CTA Button + Mobile Hamburger */}
         <div className="flex items-center gap-2.5 shrink-0">
           <a
-            href="#join-community"
-            onClick={(e) => handleLinkClick(e, 'join-community')}
-            className="hidden lg:inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#2F2F2F] px-5 py-2 text-xs font-extrabold uppercase tracking-wide text-white transition-transform duration-150 hover:bg-[#1F5FBF] active:scale-95 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2F2F2F]"
+            href="#join"
+            onClick={(e) => handleNavClick(e, 'join')}
+            className="hidden lg:inline-flex min-h-[40px] items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#2F2F2F] px-5 py-2 text-xs font-black uppercase tracking-wide text-white shadow-[2px_2px_0_#FFC93C] transition-transform duration-150 hover:bg-[#1E9E4A] active:scale-[0.96] whitespace-nowrap shrink-0"
           >
-            Join the Community
+            <span>Join the Community</span>
           </a>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="lg:hidden inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-white text-[#2F2F2F] transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-[#1F5FBF]"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+            className="lg:hidden inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-white text-[#2F2F2F] transition-transform active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-[#1F5FBF]"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Full-Screen Slide-Down Mobile Menu Panel */}
+      {/* Mobile Slide-Down Panel */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.nav
             aria-label="Mobile navigation"
-            initial={{ opacity: 0, y: '-100%' }}
+            initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: '-100%' }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-auto lg:hidden fixed inset-0 z-40 flex flex-col justify-between overflow-y-auto bg-[#F6F5F1] px-4 pt-24 pb-8"
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 pointer-events-auto lg:hidden mx-auto mt-2 max-w-6xl rounded-3xl border-2 border-[#2F2F2F] bg-[#F6F5F1] p-4 shadow-[0_4px_0_#2F2F2F]"
           >
-            <div className="mx-auto flex w-full max-w-md flex-col gap-2.5">
+            <div className="flex flex-col gap-2.5">
               {NAV_ITEMS.map((item) => {
                 const isActive = activeId === item.id;
                 return (
                   <a
                     key={item.id}
                     href={item.href}
-                    onClick={(e) => handleLinkClick(e, item.id)}
-                    className={`flex min-h-[48px] items-center justify-between rounded-2xl border-2 px-5 py-3 text-base font-extrabold transition-colors ${
+                    onClick={(e) => handleNavClick(e, item.id)}
+                    className={`flex min-h-[48px] items-center rounded-2xl border-2 px-4 py-2.5 text-base font-extrabold transition-colors ${
                       isActive
-                        ? 'border-[#2F2F2F] bg-[#FFC93C] text-[#2F2F2F] shadow-[3px_3px_0_#2F2F2F]'
+                        ? 'border-[#2F2F2F] bg-[#FFC93C] text-[#2F2F2F]'
                         : 'border-[#2F2F2F]/15 bg-white text-[#2F2F2F] hover:border-[#2F2F2F]'
                     }`}
                   >
-                    <span>{item.label}</span>
+                    {item.label}
                   </a>
                 );
               })}
 
               <a
-                href="#join-community"
-                onClick={(e) => handleLinkClick(e, 'join-community')}
-                className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#2F2F2F] px-6 py-3.5 text-sm font-black uppercase tracking-wide text-white shadow-[4px_4px_0_#FFC93C] whitespace-nowrap"
+                href="#join"
+                onClick={(e) => handleNavClick(e, 'join')}
+                className="mt-1 inline-flex min-h-[48px] w-full items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#2F2F2F] px-5 py-3 text-sm font-black uppercase tracking-wide text-white shadow-[3px_3px_0_#FFC93C] transition-transform active:scale-[0.96] whitespace-nowrap"
               >
-                Join the Community
+                <span>Join the Community</span>
               </a>
             </div>
-
-            <p className="mt-8 text-center text-xs font-bold text-[#2F2F2F]/60">
-              FREELANCE ACCESS · Naga City
-            </p>
           </motion.nav>
         )}
       </AnimatePresence>

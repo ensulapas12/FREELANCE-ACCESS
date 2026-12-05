@@ -1,146 +1,109 @@
-import React, { useEffect, useState } from 'react';
-import { ArrowUp, Mail, MapPin, Phone } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
-import { PARTNER_AGENCIES, SITE_META } from '../data/programData';
-import { NAV_ITEMS } from './Navbar';
-import { WavyDivider } from './PosterPrimitives';
+import React from 'react';
+import { Mail, MapPin, Phone } from 'lucide-react';
+import { CONTACT, PARTNER_AGENCIES, SITE_META } from '../data/programData';
 
 export const Footer: React.FC = () => {
-  const [showBackToTop, setShowBackToTop] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => {
-      setShowBackToTop(window.scrollY > 420);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleQuickLink = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    e.preventDefault();
-    const target = document.getElementById(id);
-    if (target) target.scrollIntoView({ behavior: 'smooth' });
-  };
+  const phoneHref = `tel:${CONTACT.phone.replace(/[^+\d]/g, '')}`;
 
   return (
-    <>
-      <WavyDivider fill="#EAF4FC" />
+    <footer className="relative overflow-hidden bg-gradient-to-r from-[#FFF6DC] via-[#F6F5F1] to-[#E6F6EC] text-[#2F2F2F] pb-safe-footer md:pb-8">
+      {/* Subtle Paper Grain Speckle Texture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 paper-grain-overlay"
+      />
 
-      <footer className="relative overflow-hidden bg-gradient-to-br from-[#EAF4FC] via-[#FBE7A6]/65 to-[#E9F7EF] text-[#2F2F2F]">
-        {/* Paper Grain Layer */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 paper-grain-overlay"
-        />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-5 pb-2 sm:px-6 md:pt-8 md:pb-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+          {/* Left: White Rounded Sticker Card (full width on mobile, sized to content on desktop) */}
+          <div className="w-full lg:w-fit lg:max-w-lg rounded-[24px] sm:rounded-[32px] border-[2.5px] border-[#2F2F2F] bg-white p-4 sm:p-6 shadow-[4px_4px_0_#2F2F2F] md:shadow-[6px_6px_0_#2F2F2F] space-y-3 sm:space-y-3.5">
+            <div className="font-display text-2xl sm:text-[1.75rem] leading-none tracking-tight text-[#1F5FBF]">
+              {SITE_META.brand}
+            </div>
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
-            {/* Program Identity White Card */}
-            <div className="md:col-span-5 min-w-0 rounded-[28px] border-[2.5px] border-[#2F2F2F] bg-white p-5 sm:p-6 shadow-[5px_5px_0_#2F2F2F] space-y-4">
-              <div className="font-display text-2xl tracking-tight text-[#1F5FBF]">
-                {SITE_META.brand}
-              </div>
-              <p className="text-sm font-bold leading-relaxed text-[#2F2F2F]/80">
-                {SITE_META.tagline}
-              </p>
-              <span className="inline-block rounded-full border border-[#2F2F2F] bg-[#FBE7A6] px-3.5 py-1 text-xs font-black text-[#2F2F2F]">
-                A proposed program for Freelancers in Naga City
+            <p className="text-[15px] sm:text-base font-semibold leading-snug text-[#2F2F2F]/75">
+              {SITE_META.tagline}
+            </p>
+
+            <div>
+              <span className="inline-flex items-center rounded-full border border-[#2F2F2F] bg-[#FFF4CC] px-3.5 py-1 text-[13px] md:text-xs font-extrabold text-[#2F2F2F]">
+                {SITE_META.footerLabel}
               </span>
-
-              {/* Mini Partner Logos Strip */}
-              <div className="flex flex-wrap items-center gap-2 pt-2">
-                {PARTNER_AGENCIES.map((partner) => (
-                  <div
-                    key={partner.id}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border border-[#2F2F2F]/25 bg-[#F6F5F1] p-1"
-                    title={partner.shortName}
-                  >
-                    <img
-                      src={partner.logoUrl}
-                      alt={partner.logoAlt}
-                      className="h-full w-full object-contain"
-                    />
-                  </div>
-                ))}
-              </div>
             </div>
 
-            {/* Quick Links */}
-            <div className="md:col-span-3 min-w-0 space-y-3">
-              <h3 className="font-display text-lg text-[#2F2F2F]">
-                Quick Links
-              </h3>
-              <ul className="space-y-2">
-                {[...NAV_ITEMS, { id: 'join-community', label: 'Join Community', href: '#join-community' }].map((item) => (
-                  <li key={item.id}>
-                    <a
-                      href={item.href}
-                      onClick={(e) => handleQuickLink(e, item.id)}
-                      className="inline-flex min-h-[36px] items-center text-sm font-extrabold text-[#2F2F2F]/80 hover:text-[#1F5FBF] hover:translate-x-0.5 transition-all"
-                    >
-                      → {item.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Contact Placeholder */}
-            <div className="md:col-span-4 min-w-0 space-y-3">
-              <h3 className="font-display text-lg text-[#2F2F2F]">
-                Contact Information
-              </h3>
-              <ul className="space-y-3 text-sm font-bold text-[#2F2F2F]">
-                <li className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#8AD3F4]">
-                    <Mail className="h-4 w-4 text-[#2F2F2F]" />
-                  </span>
-                  <span className="min-w-0 break-all sm:break-words">{SITE_META.email}</span>
-                </li>
-                <li className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#FFC93C]">
-                    <Phone className="h-4 w-4 text-[#2F2F2F]" />
-                  </span>
-                  <span className="min-w-0">{SITE_META.phone}</span>
-                </li>
-                <li className="flex min-w-0 items-center gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#E8655A] text-white">
-                    <MapPin className="h-4 w-4" />
-                  </span>
-                  <span className="min-w-0">{SITE_META.location}</span>
-                </li>
-              </ul>
+            <div
+              aria-label="Coordinating partner agencies"
+              className="flex flex-wrap items-center gap-2 pt-0.5"
+            >
+              {PARTNER_AGENCIES.map((partner) => (
+                <div
+                  key={partner.id}
+                  title={partner.name}
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#2F2F2F]/20 bg-white p-1"
+                >
+                  <img
+                    src={partner.logoUrl}
+                    alt={partner.logoAlt}
+                    width={24}
+                    height={24}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-contain"
+                  />
+                </div>
+              ))}
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t-2 border-dashed border-[#2F2F2F]/20 pt-6 text-xs font-extrabold text-[#2F2F2F]/75 sm:flex-row">
-            <p>© {SITE_META.copyrightYear} {SITE_META.brand}. All rights reserved.</p>
-            <p>A proposed program for Freelancers in Naga City</p>
+          {/* Right: Contact Information */}
+          <div className="min-w-0 lg:pt-2 lg:pr-8 space-y-2.5 sm:space-y-3.5">
+            <h3 className="font-display text-xl text-[#2F2F2F]">
+              Contact Information
+            </h3>
+
+            <ul className="space-y-2 sm:space-y-2.5">
+              <li className="flex items-center gap-3">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#8AD3F4] text-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F]">
+                  <Mail className="h-5 w-5" />
+                </span>
+                <a
+                  href={`mailto:${CONTACT.email}`}
+                  className="inline-flex min-h-[44px] items-center text-base font-bold text-[#2F2F2F] hover:text-[#1F5FBF] hover:underline break-all"
+                >
+                  {CONTACT.email}
+                </a>
+              </li>
+
+              <li className="flex items-center gap-3">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#FFC93C] text-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F]">
+                  <Phone className="h-5 w-5" />
+                </span>
+                <a
+                  href={phoneHref}
+                  className="inline-flex min-h-[44px] items-center text-base font-bold text-[#2F2F2F] hover:text-[#1F5FBF] hover:underline whitespace-nowrap"
+                >
+                  {CONTACT.phone}
+                </a>
+              </li>
+
+              <li className="flex items-center gap-3 text-base font-bold text-[#2F2F2F]">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#E8655A] text-white shadow-[2px_2px_0_#2F2F2F]">
+                  <MapPin className="h-5 w-5" />
+                </span>
+                <span className="inline-flex min-h-[44px] items-center">
+                  {CONTACT.location}
+                </span>
+              </li>
+            </ul>
           </div>
         </div>
-      </footer>
 
-      {/* Floating Back-to-Top Pill Button */}
-      <AnimatePresence>
-        {showBackToTop && (
-          <motion.button
-            type="button"
-            initial={{ opacity: 0, y: 12, scale: 0.9 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 12, scale: 0.9 }}
-            transition={{ duration: 0.18 }}
-            onClick={scrollToTop}
-            aria-label="Back to top"
-            className="fixed right-5 bottom-5 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#FFC93C] text-[#2F2F2F] shadow-[3px_3px_0_#2F2F2F] transition-transform hover:-translate-y-0.5 hover:bg-[#1E9E4A] hover:text-white active:scale-95"
-          >
-            <ArrowUp className="h-5 w-5" />
-          </motion.button>
-        )}
-      </AnimatePresence>
-    </>
+        {/* Bottom Copyright & Program Label Bar */}
+        <div className="mt-5 sm:mt-7 flex flex-col sm:flex-row items-center justify-between gap-1.5 sm:gap-2 border-t-2 border-dashed border-[#2F2F2F]/20 pt-4 text-sm font-bold text-[#2F2F2F]/80 text-center sm:text-left">
+          <span>&copy; 2026 FREELANCE ACCESS. All rights reserved.</span>
+          <span>{SITE_META.footerLabel}</span>
+        </div>
+      </div>
+    </footer>
   );
 };

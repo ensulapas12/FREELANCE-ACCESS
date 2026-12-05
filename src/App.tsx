@@ -3,46 +3,67 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
-import { AboutAndHubSection } from './components/AboutAndHubSection';
+import { ProtectionSupportSection } from './components/ProtectionSupportSection';
 import { ServicesSection } from './components/ServicesSection';
 import { PartnersSection } from './components/PartnersSection';
 import { HowItWorksSection } from './components/HowItWorksSection';
-import { OutcomesAndCommunitySection } from './components/OutcomesAndCommunitySection';
+import { JoinCommunitySection } from './components/JoinCommunitySection';
+import { VisitHubSection } from './components/VisitHubSection';
 import { Footer } from './components/Footer';
+import { alignInitialHashOnLoad } from './utils/scrollNavigation';
 
 export default function App() {
-  const [preselectedAgency, setPreselectedAgency] = useState<string>('');
+  const [tabVisible, setTabVisible] = useState(true);
 
-  const handleRequestPartnerReferral = (agencyName: string) => {
-    setPreselectedAgency(agencyName);
-    const formEl = document.getElementById('community-signup-form');
-    if (formEl) {
-      formEl.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  useEffect(() => {
+    alignInitialHashOnLoad();
+
+    if (typeof document === 'undefined') return;
+    const onVisibility = () => setTabVisible(!document.hidden);
+    onVisibility();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  const blobPauseClass = tabVisible ? '' : 'anim-paused';
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen w-full max-w-full flex flex-col bg-[#F6F5F1] text-[#2F2F2F] overflow-x-clip">
-        {/* Global Paper Grain & Drifting Corner Pastel Glows */}
+        {/* Global Static Tiled Paper Texture & Max 3 Desktop Radial-Gradient Blobs (Zero Blur Filters) */}
         <div
           aria-hidden="true"
           className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
         >
-          {/* Top-Left Pink/Coral Airbrush Glow */}
-          <div className="animate-pastel-a absolute -top-32 -left-28 h-[28rem] w-[28rem] rounded-full bg-[#E8655A]/22 blur-[110px]" />
-          {/* Top-Right Sky Blue & Purple Tint Glow */}
-          <div className="animate-pastel-b absolute -top-24 -right-24 h-[30rem] w-[30rem] rounded-full bg-[#8AD3F4]/35 blur-[120px]" />
-          <div className="animate-pastel-a absolute top-40 right-16 h-72 w-72 rounded-full bg-[#C4B5FD]/25 blur-[110px]" />
-          {/* Mid-Page Sunny Yellow Glow */}
-          <div className="animate-pastel-b absolute top-1/2 -left-32 h-96 w-96 rounded-full bg-[#FFC93C]/22 blur-[120px]" />
-          {/* Bottom-Right Vibrant Mint/Green Glow */}
-          <div className="animate-pastel-a absolute -bottom-24 -right-20 h-96 w-96 rounded-full bg-[#1E9E4A]/18 blur-[120px]" />
-          {/* Subtle Paper Speckle Texture */}
+          <div className="hidden md:block">
+            <div
+              className={`animate-pastel-a ${blobPauseClass} absolute -top-44 -left-36 h-[34rem] w-[34rem] rounded-full`}
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(232,101,90,0.18) 0%, rgba(232,101,90,0) 70%)',
+              }}
+            />
+            <div
+              className={`animate-pastel-b ${blobPauseClass} absolute -top-36 -right-32 h-[36rem] w-[36rem] rounded-full`}
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(138,211,244,0.28) 0%, rgba(138,211,244,0) 70%)',
+              }}
+            />
+            <div
+              className={`animate-pastel-a ${blobPauseClass} absolute -bottom-36 -right-28 h-[32rem] w-[32rem] rounded-full`}
+              style={{
+                background:
+                  'radial-gradient(circle, rgba(255,201,60,0.20) 0%, rgba(255,201,60,0) 70%)',
+              }}
+            />
+          </div>
+
+          {/* Static Pre-Rendered 4KB Grain PNG */}
           <div className="absolute inset-0 paper-grain-overlay" />
         </div>
 
@@ -51,11 +72,12 @@ export default function App() {
 
           <main className="flex-1 w-full max-w-full overflow-x-clip">
             <HeroSection />
-            <AboutAndHubSection />
+            <ProtectionSupportSection />
             <ServicesSection />
-            <PartnersSection onRequestPartnerReferral={handleRequestPartnerReferral} />
+            <PartnersSection />
             <HowItWorksSection />
-            <OutcomesAndCommunitySection preselectedAgency={preselectedAgency} />
+            <JoinCommunitySection />
+            <VisitHubSection />
           </main>
 
           <Footer />

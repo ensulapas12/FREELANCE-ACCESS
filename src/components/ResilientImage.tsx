@@ -5,6 +5,10 @@ interface ResilientImageProps {
   src: string;
   alt: string;
   fallbackLabel: string;
+  width?: number;
+  height?: number;
+  loading?: 'eager' | 'lazy';
+  fetchPriority?: 'high' | 'low' | 'auto';
   className?: string;
   imgClassName?: string;
   aspectClass?: string;
@@ -14,13 +18,17 @@ interface ResilientImageProps {
 
 /**
  * ResilientImage
- * Renders photos with referrerPolicy="no-referrer" and an automatic bright
- * festival pastel + vector fallback if an external photo fails to load.
+ * Reserves explicit aspect-ratio and width/height to prevent layout shift,
+ * animates opacity only on load, and defaults to lazy async decoding below the hero.
  */
 export const ResilientImage: React.FC<ResilientImageProps> = ({
   src,
   alt,
   fallbackLabel,
+  width,
+  height,
+  loading = 'lazy',
+  fetchPriority = 'auto',
   className = '',
   imgClassName = '',
   aspectClass = 'aspect-[4/3]',
@@ -38,18 +46,22 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
         <img
           src={src}
           alt={alt}
-          loading="lazy"
+          width={width}
+          height={height}
+          loading={loading}
+          decoding="async"
+          fetchPriority={fetchPriority}
           referrerPolicy="no-referrer"
           onLoad={() => setIsLoaded(true)}
           onError={() => setHasError(true)}
-          className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out ${
-            isLoaded ? 'opacity-100' : 'opacity-0'
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ease-out ${
+            isLoaded || loading === 'eager' ? 'opacity-100' : 'opacity-0'
           } ${imgClassName}`}
         />
       )}
 
       {/* Bright festival fallback layer */}
-      {(hasError || !isLoaded) && (
+      {(hasError || (!isLoaded && loading !== 'eager')) && (
         <div
           aria-hidden={!hasError}
           className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#FBE7A6] via-[#E8F4FD] to-[#D6F3E2]"
@@ -67,7 +79,7 @@ export const ResilientImage: React.FC<ResilientImageProps> = ({
           <div className="relative z-10 flex h-12 w-12 items-center justify-center rounded-2xl border-2 border-[#2F2F2F] bg-white text-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F] mb-3">
             {hasError ? <Laptop className="h-6 w-6" /> : <Sparkles className="h-5 w-5" />}
           </div>
-          <span className="relative z-10 text-xs font-extrabold tracking-wide text-[#2F2F2F]">
+          <span className="relative z-10 text-[13px] md:text-xs font-extrabold tracking-wide text-[#2F2F2F]">
             {fallbackLabel}
           </span>
         </div>

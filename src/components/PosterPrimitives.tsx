@@ -1,5 +1,5 @@
-import React from 'react';
-import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, useInView, useMotionValue, useSpring, useTransform } from 'motion/react';
 
 const LETTER_PALETTE = [
   '#1F5FBF', // Primary Blue
@@ -11,8 +11,38 @@ const LETTER_PALETTE = [
   '#1E9E4A',
 ];
 
-const ROTATIONS = [-3.5, 2.8, -2.2, 3.6, -1.8, 3.1, -3.2, 2.4];
+const ROTATIONS = [-3.2, 2.6, -2.0, 3.2, -1.6, 2.8, -2.8, 2.2];
 const Y_OFFSETS = [-2, 2, -1, 3, -2, 1, -3, 2];
+
+/**
+ * Returns true only on desktop devices with fine pointer hover and no reduced-motion preference.
+ * Ensures mobile and touch devices stay free of parallax, tilt, and heavy motion.
+ */
+export const useDesktopMotion = (): boolean => {
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const desktopQuery = window.matchMedia(
+      '(min-width: 768px) and (hover: hover) and (pointer: fine)'
+    );
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const update = () => {
+      setEnabled(desktopQuery.matches && !motionQuery.matches);
+    };
+    update();
+
+    desktopQuery.addEventListener('change', update);
+    motionQuery.addEventListener('change', update);
+    return () => {
+      desktopQuery.removeEventListener('change', update);
+      motionQuery.removeEventListener('change', update);
+    };
+  }, []);
+
+  return enabled;
+};
 
 interface CutoutHeadingProps {
   text: string;
@@ -24,112 +54,95 @@ interface CutoutHeadingProps {
 
 /**
  * CutoutHeading
- * Renders chunky Lilita One display lettering styled like hand-cut paper
- * stickers—each letter in a festival palette color with subtle rotation,
- * offset drop shadow, bouncy spring reveal, and playful hover wobble.
+ * Multicolor Lilita One cut-out letters.
+ * On mobile (<768px): uses a single simple fade+slide reveal and balanced wrapping.
+ * On desktop: pops in letter-by-letter once with fine-pointer hover wobble.
  */
 export const CutoutHeading: React.FC<CutoutHeadingProps> = ({
   text,
   as = 'h2',
   className = '',
-  sizeClass = 'text-[clamp(1.75rem,7vw,2.75rem)]',
+  sizeClass = 'text-[clamp(1.6rem,6.2vw,2.75rem)]',
   centered = false,
 }) => {
   const words = text.split(' ');
   const Tag = as;
+  const desktopMotion = useDesktopMotion();
   let globalIdx = 0;
 
   return (
-    <Tag
-      aria-label={text}
-      className={`font-display leading-[1.08] tracking-tight flex flex-wrap max-w-full ${
-        centered ? 'justify-center text-center' : 'justify-start text-left'
-      } gap-x-[0.26em] gap-y-1 text-balance ${sizeClass} ${className}`}
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ duration: 0.28, ease: 'easeOut' }}
     >
-      {words.map((word, wIdx) => (
-        <span key={`${word}-${wIdx}`} className="inline-flex max-w-full items-baseline whitespace-nowrap">
-          {word.split('').map((char, cIdx) => {
-            const idx = globalIdx++;
-            const color = LETTER_PALETTE[idx % LETTER_PALETTE.length];
-            const rot = ROTATIONS[idx % ROTATIONS.length];
-            const yOff = Y_OFFSETS[idx % Y_OFFSETS.length];
-
-            return (
-              <motion.span
-                key={`${char}-${cIdx}-${idx}`}
-                aria-hidden="true"
-                initial={{ opacity: 0, scale: 0.45, rotate: rot - 12, y: 18 }}
-                whileInView={{ opacity: 1, scale: 1, rotate: rot, y: yOff }}
-                viewport={{ once: true, amount: 0.35 }}
-                whileHover={{
-                  scale: 1.14,
-                  rotate: rot * -1.4,
-                  y: yOff - 4,
-                  transition: { type: 'spring', stiffness: 420, damping: 14 },
-                }}
-                transition={{
-                  type: 'spring',
-                  stiffness: 340,
-                  damping: 18,
-                  delay: Math.min(idx * 0.028, 0.55),
-                }}
-                style={{
-                  color,
-                  textShadow: '2px 3px 0px rgba(47, 47, 47, 0.22)',
-                }}
-                className="inline-block cursor-default select-none transition-transform"
-              >
-                {char}
-              </motion.span>
-            );
-          })}
-        </span>
-      ))}
-    </Tag>
-  );
-};
-
-interface StickerCalendarIconProps {
-  topColor: string;
-  label?: string;
-  children: React.ReactNode;
-  sizeClass?: string;
-}
-
-/**
- * StickerCalendarIcon
- * Calendar/sticker style rounded white block with thick charcoal outline,
- * colored top band, and bold number or icon inside.
- */
-export const StickerCalendarIcon: React.FC<StickerCalendarIconProps> = ({
-  topColor,
-  label,
-  children,
-  sizeClass = 'h-14 w-14',
-}) => {
-  return (
-    <div
-      className={`relative flex ${sizeClass} shrink-0 flex-col overflow-hidden rounded-2xl border-[2.5px] border-[#2F2F2F] bg-white shadow-[3px_3px_0px_#2F2F2F]`}
-    >
-      <div
-        className="flex h-4 w-full items-center justify-center border-b-2 border-[#2F2F2F] px-1"
-        style={{ backgroundColor: topColor }}
+      <Tag
+        aria-label={text}
+        className={`font-display leading-[1.08] tracking-tight flex flex-wrap max-w-full ${
+          centered ? 'justify-center text-center' : 'justify-start text-left'
+        } gap-x-[0.26em] gap-y-1 text-balance ${sizeClass} ${className}`}
       >
-        {label ? (
-          <span className="text-[9px] font-black uppercase tracking-wider text-white drop-shadow-[0_1px_0_rgba(0,0,0,0.45)]">
-            {label}
+        {words.map((word, wIdx) => (
+          <span
+            key={`${word}-${wIdx}`}
+            className="inline-flex max-w-full items-baseline flex-wrap md:flex-nowrap"
+          >
+            {word.split('').map((char, cIdx) => {
+              const idx = globalIdx++;
+              const color = LETTER_PALETTE[idx % LETTER_PALETTE.length];
+              const rot = ROTATIONS[idx % ROTATIONS.length];
+              const yOff = Y_OFFSETS[idx % Y_OFFSETS.length];
+
+              if (!desktopMotion) {
+                return (
+                  <span
+                    key={`${char}-${cIdx}-${idx}`}
+                    aria-hidden="true"
+                    style={{
+                      color,
+                      textShadow: '2px 2px 0px rgba(47, 47, 47, 0.18)',
+                    }}
+                    className="inline-block select-none"
+                  >
+                    {char}
+                  </span>
+                );
+              }
+
+              return (
+                <motion.span
+                  key={`${char}-${cIdx}-${idx}`}
+                  aria-hidden="true"
+                  initial={{ opacity: 0, scale: 0.65, rotate: rot - 8, y: 12 }}
+                  whileInView={{ opacity: 1, scale: 1, rotate: rot, y: yOff }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  whileHover={{
+                    scale: 1.12,
+                    rotate: rot * -1.35,
+                    y: yOff - 4,
+                    transition: { duration: 0.18 },
+                  }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 340,
+                    damping: 20,
+                    delay: Math.min(idx * 0.018, 0.34),
+                  }}
+                  style={{
+                    color,
+                    textShadow: '2px 3px 0px rgba(47, 47, 47, 0.2)',
+                  }}
+                  className="inline-block cursor-default select-none"
+                >
+                  {char}
+                </motion.span>
+              );
+            })}
           </span>
-        ) : (
-          <div className="flex gap-1.5" aria-hidden="true">
-            <span className="h-1 w-1 rounded-full bg-[#2F2F2F]/60" />
-            <span className="h-1 w-1 rounded-full bg-[#2F2F2F]/60" />
-          </div>
-        )}
-      </div>
-      <div className="flex flex-1 items-center justify-center text-[#2F2F2F]">
-        {children}
-      </div>
-    </div>
+        ))}
+      </Tag>
+    </motion.div>
   );
 };
 
@@ -137,18 +150,21 @@ interface WavyDividerProps {
   fill: string;
   flip?: boolean;
   className?: string;
+  gradientColors?: [string, string, string];
 }
 
 /**
  * WavyDivider
- * Smooth organic SVG wave separator so sections transition playfully with
- * zero hard straight lines.
+ * Organic SVG wave separator between alternating pastel section bands.
  */
 export const WavyDivider: React.FC<WavyDividerProps> = ({
   fill,
   flip = false,
   className = '',
+  gradientColors,
 }) => {
+  const gradientId = React.useId();
+
   return (
     <div
       aria-hidden="true"
@@ -157,13 +173,22 @@ export const WavyDivider: React.FC<WavyDividerProps> = ({
       } ${className}`}
     >
       <svg
-        viewBox="0 0 1440 72"
+        viewBox="0 0 1440 68"
         preserveAspectRatio="none"
-        className="block h-10 w-full sm:h-14"
+        className="block h-6 w-full sm:h-12"
       >
+        {gradientColors && (
+          <defs>
+            <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor={gradientColors[0]} />
+              <stop offset="50%" stopColor={gradientColors[1]} />
+              <stop offset="100%" stopColor={gradientColors[2]} />
+            </linearGradient>
+          </defs>
+        )}
         <path
-          d="M0,36 C210,74 420,4 720,38 C1020,72 1230,10 1440,34 L1440,72 L0,72 Z"
-          fill={fill}
+          d="M0,34 C220,70 430,4 720,36 C1010,68 1220,8 1440,32 L1440,68 L0,68 Z"
+          fill={gradientColors ? `url(#${gradientId})` : fill}
         />
       </svg>
     </div>
@@ -172,27 +197,45 @@ export const WavyDivider: React.FC<WavyDividerProps> = ({
 
 /**
  * Hero3DPrism
- * Original, chunky isometric 3D geometric play/arrow block crafted from flat
- * festival faces (coral, sunny yellow, green, sky blue, primary blue) with
- * thick extruded charcoal edges, gentle floating loop, mouse parallax, and
- * hover reaction.
+ * Isometric 3D geometric play-prism (coral, yellow, green, blue faces with thick
+ * charcoal outlines), floating gently ONLY while in viewport on desktop,
+ * with rAF-throttled subtle mouse parallax on fine-pointer desktop devices only.
  */
 export const Hero3DPrism: React.FC = () => {
+  const desktopMotion = useDesktopMotion();
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(containerRef, { amount: 0.1 });
+  const rafRef = useRef<number | null>(null);
+
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
 
-  const smoothX = useSpring(mouseX, { stiffness: 140, damping: 18 });
-  const smoothY = useSpring(mouseY, { stiffness: 140, damping: 18 });
+  const smoothX = useSpring(mouseX, { stiffness: 120, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 120, damping: 20 });
 
-  const rotateY = useTransform(smoothX, [-1, 1], [-10, 10]);
-  const rotateX = useTransform(smoothY, [-1, 1], [10, -10]);
+  const rotateY = useTransform(smoothX, [-1, 1], [-5, 5]);
+  const rotateX = useTransform(smoothY, [-1, 1], [5, -5]);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!desktopMotion || !inView) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-    mouseX.set(nx);
-    mouseY.set(ny);
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+
+    if (rafRef.current !== null) return;
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+      const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
+      mouseX.set(nx);
+      mouseY.set(ny);
+    });
   };
 
   const handlePointerLeave = () => {
@@ -202,24 +245,33 @@ export const Hero3DPrism: React.FC = () => {
 
   return (
     <div
+      ref={containerRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className="relative flex items-center justify-center select-none"
       aria-hidden="true"
     >
       <motion.div
-        animate={{ y: [0, -12, 0] }}
-        transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
-        style={{ rotateX, rotateY, transformPerspective: 900 }}
-        whileHover={{ scale: 1.05, rotate: 2 }}
-        className="relative cursor-pointer"
+        animate={desktopMotion && inView ? { y: [0, -8, 0] } : { y: 0 }}
+        transition={
+          desktopMotion && inView
+            ? { duration: 5.2, repeat: Infinity, ease: 'easeInOut' }
+            : { duration: 0.2 }
+        }
+        style={
+          desktopMotion
+            ? { rotateX, rotateY, transformPerspective: 900 }
+            : undefined
+        }
+        whileHover={desktopMotion ? { scale: 1.03, rotate: 1.2 } : undefined}
+        className="relative"
       >
         <svg
           viewBox="0 0 380 330"
-          className="h-auto w-full max-w-[15.5rem] sm:max-w-[20rem] lg:max-w-[24rem] drop-shadow-[0_18px_28px_rgba(47,47,47,0.16)]"
+          className="h-auto w-full max-w-[10.5rem] sm:max-w-[18.5rem] lg:max-w-[21rem]"
           fill="none"
         >
-          {/* Floating Orbiting Accent Chips */}
+          {/* Floating Orbiting Accent Chips (circle, square, triangle) */}
           <circle cx="48" cy="76" r="14" fill="#FFC93C" stroke="#2F2F2F" strokeWidth="4" />
           <rect
             x="306"
@@ -240,8 +292,7 @@ export const Hero3DPrism: React.FC = () => {
             strokeLinejoin="round"
           />
 
-          {/* Isometric Extruded Back/Side Faces of Play-Prism */}
-          {/* Top-right extruded bevel (Sunny Yellow) */}
+          {/* Isometric Extruded Faces */}
           <polygon
             points="108,52 142,32 308,142 274,162"
             fill="#FFC93C"
@@ -249,7 +300,6 @@ export const Hero3DPrism: React.FC = () => {
             strokeWidth="5"
             strokeLinejoin="round"
           />
-          {/* Bottom-right extruded side (Vibrant Green) */}
           <polygon
             points="274,162 308,142 308,176 142,286 108,266"
             fill="#1E9E4A"
@@ -257,7 +307,6 @@ export const Hero3DPrism: React.FC = () => {
             strokeWidth="5"
             strokeLinejoin="round"
           />
-          {/* Left extruded spine (Primary Blue) */}
           <polygon
             points="78,70 108,52 108,266 78,248"
             fill="#1F5FBF"
@@ -266,7 +315,7 @@ export const Hero3DPrism: React.FC = () => {
             strokeLinejoin="round"
           />
 
-          {/* Main Front Geometric Play Triangle Face (Coral Red) */}
+          {/* Front Play Triangle Face (Coral Red) */}
           <polygon
             points="108,52 274,162 108,266"
             fill="#E8655A"
@@ -275,7 +324,7 @@ export const Hero3DPrism: React.FC = () => {
             strokeLinejoin="round"
           />
 
-          {/* Overlapping Geometric Accent Ribbon / Cutout Step (Sky Blue & Cream) */}
+          {/* Inner Sky Triangle + Cream Dot */}
           <polygon
             points="132,114 218,162 132,208"
             fill="#8AD3F4"
@@ -285,7 +334,7 @@ export const Hero3DPrism: React.FC = () => {
           />
           <circle cx="158" cy="161" r="16" fill="#FBE7A6" stroke="#2F2F2F" strokeWidth="4" />
 
-          {/* Secondary Lower Chunky Isometric Block (Warm Orange-Red) */}
+          {/* Lower Chunky Isometric Block */}
           <g transform="translate(22, 18)">
             <polygon
               points="188,214 238,186 286,214 236,242"
