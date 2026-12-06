@@ -22,6 +22,7 @@ import {
   useDesktopMotion,
 } from './PosterPrimitives';
 import { ResilientImage } from './ResilientImage';
+import { MobileCarouselDots, useSwipeCarousel } from './MobileCarouselDots';
 import { scrollToSectionId } from '../utils/scrollNavigation';
 
 interface PolaroidCardProps {
@@ -30,6 +31,7 @@ interface PolaroidCardProps {
   floatDuration?: number;
   floatDistance?: number;
   animateFloat: boolean;
+  loading?: 'eager' | 'lazy';
 }
 
 const PolaroidCard: React.FC<PolaroidCardProps> = ({
@@ -38,6 +40,7 @@ const PolaroidCard: React.FC<PolaroidCardProps> = ({
   floatDuration = 4.6,
   floatDistance = 6,
   animateFloat,
+  loading = 'eager',
 }) => (
   <motion.figure
     animate={animateFloat ? { y: [0, -floatDistance, 0] } : { y: 0 }}
@@ -59,8 +62,8 @@ const PolaroidCard: React.FC<PolaroidCardProps> = ({
       fallbackLabel={item.fallbackLabel}
       width={item.width}
       height={item.height}
-      loading="eager"
-      fetchPriority="high"
+      loading={loading}
+      fetchPriority={loading === 'eager' ? 'high' : 'auto'}
       aspectClass="aspect-[16/10] md:aspect-[3/2]"
       className="rounded-xl"
       imgClassName={item.imgClassName ?? ''}
@@ -70,6 +73,12 @@ const PolaroidCard: React.FC<PolaroidCardProps> = ({
     </figcaption>
   </motion.figure>
 );
+
+const MOBILE_POLAROID_CARDS: HeroPolaroidItem[] = [
+  HERO_POLAROIDS.left,
+  HERO_POLAROIDS.rightTop,
+  HERO_POLAROIDS.rightBottom,
+];
 
 export const HeroSection: React.FC = () => {
   const [phraseIndex, setPhraseIndex] = useState(0);
@@ -81,6 +90,13 @@ export const HeroSection: React.FC = () => {
   const inView = useInView(sectionRef, { amount: 0.05 });
   const desktopMotion = useDesktopMotion();
   const activeFloat = desktopMotion && inView;
+
+  const {
+    scrollRef: mobilePhotosRef,
+    activeIndex: mobilePhotoIndex,
+    handleScroll: handleMobilePhotoScroll,
+    scrollToIndex: scrollToMobilePhoto,
+  } = useSwipeCarousel(MOBILE_POLAROID_CARDS.length);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -242,25 +258,71 @@ export const HeroSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Below Buttons: Mobile shows centered Prism + single Home Base Polaroid; Desktop keeps 3-part Collage */}
+        {/* Below Buttons: Mobile shows centered Prism + 3-photo swipe row; Desktop/Tablet keeps 3-part floating Collage */}
         <div
           onPointerMove={handleCollageMove}
           onPointerLeave={handleCollageLeave}
           className="mt-4 sm:mt-8 grid grid-cols-1 items-center gap-4 sm:gap-6 md:grid-cols-12"
         >
-          {/* Center Isometric 3D Prism (1st below buttons on mobile, center on desktop) */}
+          {/* Center Isometric 3D Prism */}
           <div className="order-1 md:order-2 md:col-span-4 flex justify-center">
             <Hero3DPrism />
           </div>
 
-          {/* Left Polaroid: HOME BASE (2nd below buttons on mobile, left on desktop) */}
+          {/* Mobile (<768px): Compact 3-photo horizontal swipe row + 3 pagination dots */}
+          <div className="order-2 md:hidden min-w-0">
+            <div
+              ref={mobilePhotosRef}
+              onScroll={handleMobilePhotoScroll}
+              aria-label="Freelance Access hero photos"
+              className="no-scrollbar -mx-4 px-4 pb-2 scroll-pl-4 flex flex-nowrap items-stretch gap-3 overflow-x-auto snap-x snap-mandatory"
+            >
+              {MOBILE_POLAROID_CARDS.map((item, idx) => (
+                <figure
+                  key={item.id}
+                  className="relative w-[72vw] shrink-0 snap-start rounded-[20px] border-[4px] border-white bg-white p-1.5 shadow-[4px_4px_0_#2F2F2F] outline outline-2 outline-[#2F2F2F]"
+                >
+                  <ResilientImage
+                    src={item.url}
+                    alt={item.alt}
+                    fallbackLabel={item.fallbackLabel}
+                    width={item.width}
+                    height={item.height}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    fetchPriority={idx === 0 ? 'high' : 'auto'}
+                    aspectClass="h-[150px]"
+                    className="rounded-xl"
+                    imgClassName={item.imgClassName ?? ''}
+                  >
+                    {item.badge && (
+                      <span className="absolute top-2 left-2 z-10 inline-flex items-center rounded-full border-2 border-[#2F2F2F] bg-[#2F2F2F] px-2.5 py-0.5 text-[12px] font-black uppercase tracking-wider text-white shadow-[2px_2px_0_#FFC93C]">
+                        {item.badge}
+                      </span>
+                    )}
+                  </ResilientImage>
+                  <figcaption className="px-2 pt-2 pb-0.5 text-center font-display text-[14px] leading-tight tracking-wide text-[#2F2F2F]">
+                    {item.caption}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+
+            <MobileCarouselDots
+              total={MOBILE_POLAROID_CARDS.length}
+              activeIndex={mobilePhotoIndex}
+              onSelect={scrollToMobilePhoto}
+              label="Hero photo slides"
+            />
+          </div>
+
+          {/* Desktop/Tablet (>=768px): Left Polaroid */}
           <motion.div
             style={
               activeFloat
                 ? { x: leftParallaxX, y: leftParallaxY }
                 : undefined
             }
-            className="order-2 md:order-1 md:col-span-4 mx-auto w-full max-w-[260px] sm:max-w-xs md:pt-2"
+            className="hidden md:block md:order-1 md:col-span-4 mx-auto w-full max-w-xs md:pt-2"
           >
             <PolaroidCard
               item={HERO_POLAROIDS.left}
@@ -268,10 +330,11 @@ export const HeroSection: React.FC = () => {
               floatDuration={4.4}
               floatDistance={6}
               animateFloat={activeFloat}
+              loading="eager"
             />
           </motion.div>
 
-          {/* Right Polaroids: Hidden on mobile, visible on desktop */}
+          {/* Desktop/Tablet (>=768px): Right Stacked Polaroids */}
           <motion.div
             style={
               activeFloat
@@ -286,6 +349,7 @@ export const HeroSection: React.FC = () => {
               floatDuration={5.1}
               floatDistance={6}
               animateFloat={activeFloat}
+              loading="lazy"
             />
             <PolaroidCard
               item={HERO_POLAROIDS.rightBottom}
@@ -293,6 +357,7 @@ export const HeroSection: React.FC = () => {
               floatDuration={4.1}
               floatDistance={5}
               animateFloat={activeFloat}
+              loading="lazy"
             />
           </motion.div>
         </div>

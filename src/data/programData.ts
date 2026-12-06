@@ -46,11 +46,11 @@ export interface HeroPolaroidItem {
 export const HERO_POLAROIDS = {
   left: {
     id: 'home-base',
-    badge: 'HOME BASE',
-    caption: 'Naga City Plaza, Bicol',
+    badge: 'NAGA CITY',
+    caption: 'Naga City, Bicol',
     url: '/assets/naga-plaza.webp',
     alt: 'Naga City Plaza white pavilion structure with steps and surrounding buildings',
-    fallbackLabel: 'Naga City Plaza, Bicol',
+    fallbackLabel: 'Naga City, Bicol',
     width: 900,
     height: 600,
   } as HeroPolaroidItem,
