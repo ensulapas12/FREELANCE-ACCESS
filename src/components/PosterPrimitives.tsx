@@ -76,7 +76,8 @@ export const CutoutHeading: React.FC<CutoutHeadingProps> = ({
     <div ref={headingRef}>
       <Tag
         aria-label={text}
-        className={`font-display leading-[1.08] tracking-tight flex flex-wrap max-w-full ${
+        tabIndex={as === 'h1' ? -1 : undefined}
+        className={`font-display leading-[1.08] tracking-tight flex flex-wrap max-w-full focus:outline-none ${
           centered ? 'justify-center text-center' : 'justify-start text-left'
         } gap-x-[0.26em] gap-y-1 text-balance ${sizeClass} ${className}`}
       >

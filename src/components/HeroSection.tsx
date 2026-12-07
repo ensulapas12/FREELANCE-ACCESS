@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ExternalLink } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import {
   motion,
   useInView,
@@ -23,7 +24,6 @@ import {
 } from './PosterPrimitives';
 import { ResilientImage } from './ResilientImage';
 import { MobileCarouselDots, useSwipeCarousel } from './MobileCarouselDots';
-import { scrollToSectionId } from '../utils/scrollNavigation';
 
 interface PolaroidCardProps {
   item: HeroPolaroidItem;
@@ -244,17 +244,13 @@ export const HeroSection: React.FC = () => {
               <ExternalLink className="h-4 w-4 shrink-0" />
             </a>
 
-            <a
-              href="#protection-support"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSectionId('protection-support');
-              }}
+            <Link
+              to="/protection-support"
               className="inline-flex min-h-[48px] md:min-h-[44px] w-full md:w-auto items-center justify-center gap-2 rounded-full border-2 border-[#2F2F2F] bg-white px-3.5 sm:px-6 py-3 text-[13px] sm:text-sm font-black uppercase tracking-wide text-[#2F2F2F] shadow-[3px_3px_0_#2F2F2F] transition-transform duration-150 hover:bg-[#EAF4FC] active:scale-[0.96] whitespace-nowrap"
             >
               <span>See Protection &amp; Support</span>
-              <ArrowDown className="h-4 w-4 shrink-0" />
-            </a>
+              <ArrowRight className="h-4 w-4 shrink-0" />
+            </Link>
           </div>
         </div>
 

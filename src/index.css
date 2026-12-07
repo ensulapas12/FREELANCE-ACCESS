@@ -200,6 +200,22 @@
   border-radius: 9999px;
 }
 
+/* Quick page transition (transform + opacity only, under 0.3s) */
+@keyframes page-transition-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-transition-enter {
+  animation: page-transition-enter 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
 /* Static pre-rendered tiled PNG grain overlay (4.1 KB, zero SVG filters) */
 .paper-grain-overlay {
   background-image: url("/assets/grain.png");
@@ -319,7 +335,8 @@
   .animate-soft-shimmer,
   .animate-gentle-pulse,
   .partner-modal-backdrop,
-  .partner-modal-dialog {
+  .partner-modal-dialog,
+  .page-transition-enter {
     animation: none !important;
   }
   .desktop-card-tilt:hover {

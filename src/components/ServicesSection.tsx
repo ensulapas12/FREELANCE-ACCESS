@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import { PROGRAM_SERVICES } from '../data/programData';
-import { CutoutHeading, WavyDivider, useDesktopMotion } from './PosterPrimitives';
+import { useDesktopMotion } from './PosterPrimitives';
 import { ResilientImage } from './ResilientImage';
 import { MobileCarouselDots, useSwipeCarousel } from './MobileCarouselDots';
 
@@ -12,38 +12,24 @@ export const ServicesSection: React.FC = () => {
   );
 
   return (
-    <section
-      id="services"
-      className="cv-section relative scroll-mt-24 overflow-x-clip bg-[#F6F5F1] pt-8 sm:pt-14"
-    >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="max-w-2xl space-y-2">
-          <CutoutHeading
-            text="What You Get"
-            sizeClass="text-[clamp(1.6rem,6.2vw,2.75rem)]"
-          />
-          <p className="text-base font-semibold leading-relaxed text-[#2F2F2F]/80">
-            Five program services designed to support flexible freelance work and career stability.
-          </p>
-        </div>
+    <div>
+      {/* 5 Photo Cards: Mobile horizontal swipe carousel (85% width); Desktop 3 + 2 grid */}
+      <div
+        ref={scrollRef}
+        onScroll={handleScroll}
+        className="no-scrollbar -mx-4 px-4 pb-2 flex flex-nowrap items-stretch gap-4 overflow-x-auto snap-x snap-mandatory md:mx-0 md:px-0 md:flex-wrap md:justify-center md:gap-5 md:overflow-visible md:pr-1 md:pb-1"
+      >
+        {PROGRAM_SERVICES.map((service, idx) => {
+          const photoFallbackBg =
+            service.accentColor === '#1E9E4A'
+              ? '#E9F7EF'
+              : service.accentColor === '#E8655A'
+                ? '#FDECEA'
+                : service.accentColor === '#FFC93C'
+                  ? '#FFF4CC'
+                  : '#EAF4FC';
 
-        {/* 5 Photo Cards: Mobile horizontal swipe carousel (85% width); Desktop 3 + 2 grid */}
-        <div
-          ref={scrollRef}
-          onScroll={handleScroll}
-          className="no-scrollbar mt-5 sm:mt-7 -mx-4 px-4 pb-2 flex flex-nowrap items-stretch gap-4 overflow-x-auto snap-x snap-mandatory md:mx-0 md:px-0 md:flex-wrap md:justify-center md:gap-5 md:overflow-visible md:pr-1 md:pb-1"
-        >
-          {PROGRAM_SERVICES.map((service, idx) => {
-            const photoFallbackBg =
-              service.accentColor === '#1E9E4A'
-                ? '#E9F7EF'
-                : service.accentColor === '#E8655A'
-                  ? '#FDECEA'
-                  : service.accentColor === '#FFC93C'
-                    ? '#FFF4CC'
-                    : '#EAF4FC';
-
-            return (
+          return (
             <motion.article
               key={service.id}
               whileHover={
@@ -94,28 +80,25 @@ export const ServicesSection: React.FC = () => {
 
               {/* Card Body: Title + Description Only */}
               <div className="flex flex-1 flex-col px-4 sm:px-5 pt-6 md:pt-8 pb-4 sm:pb-5">
-                <h3 className="font-display text-xl text-[#2F2F2F] leading-snug">
+                <h2 className="font-display text-xl text-[#2F2F2F] leading-snug">
                   {service.title}
-                </h3>
+                </h2>
                 <p className="mt-1.5 sm:mt-2 text-base font-semibold leading-relaxed text-[#2F2F2F]/85">
                   {service.description}
                 </p>
               </div>
             </motion.article>
-            );
-          })}
-        </div>
-
-        {/* Mobile Carousel Dots */}
-        <MobileCarouselDots
-          total={PROGRAM_SERVICES.length}
-          activeIndex={activeIndex}
-          onSelect={scrollToIndex}
-          label="Program services slides"
-        />
+          );
+        })}
       </div>
 
-      <WavyDivider fill="#FFF6DC" className="mt-8 sm:mt-12" />
-    </section>
+      {/* Mobile Carousel Dots */}
+      <MobileCarouselDots
+        total={PROGRAM_SERVICES.length}
+        activeIndex={activeIndex}
+        onSelect={scrollToIndex}
+        label="Program services slides"
+      />
+    </div>
   );
 };

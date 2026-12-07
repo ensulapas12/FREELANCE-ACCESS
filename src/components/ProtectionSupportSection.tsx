@@ -27,7 +27,7 @@ import {
   ProtectionSupportCard,
   WORKSPACE_CARD,
 } from '../data/programData';
-import { CutoutHeading, WavyDivider, useDesktopMotion } from './PosterPrimitives';
+import { useDesktopMotion } from './PosterPrimitives';
 import { MobileCarouselDots, useSwipeCarousel } from './MobileCarouselDots';
 
 const CARD_ICONS: Record<ProtectionSupportCard['iconName'], React.ReactNode> = {
@@ -62,8 +62,8 @@ export const ProtectionSupportSection: React.FC = () => {
     PROPOSED_ENHANCEMENTS.columns[0]?.id ?? 'protection-services'
   );
   const desktopMotion = useDesktopMotion();
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const inView = useInView(sectionRef, { amount: 0.05 });
+  const blockRef = useRef<HTMLDivElement | null>(null);
+  const inView = useInView(blockRef, { amount: 0.05 });
 
   const {
     scrollRef: cardsScrollRef,
@@ -73,15 +73,11 @@ export const ProtectionSupportSection: React.FC = () => {
   } = useSwipeCarousel(ALL_CORE_CARDS.length);
 
   return (
-    <section
-      id="protection-support"
-      ref={sectionRef}
-      className="relative scroll-mt-24 overflow-x-clip bg-gradient-to-br from-[#EAF4FC] via-[#E4F2FD] to-[#F4F9FE] pt-8 sm:pt-14"
-    >
+    <div ref={blockRef} className="relative">
       {/* Subtle Shimmer Highlight Layer behind the core cards (desktop only, paused off-screen) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden md:block absolute inset-x-0 top-20 mx-auto h-80 max-w-5xl"
+        className="pointer-events-none hidden md:block absolute inset-x-0 top-4 mx-auto h-80 max-w-5xl"
       >
         <div
           className={`animate-soft-shimmer ${
@@ -94,21 +90,11 @@ export const ProtectionSupportSection: React.FC = () => {
         />
       </div>
 
-      <div className="relative z-10 mx-auto max-w-[1200px] px-4 sm:px-6">
-        <div className="max-w-3xl space-y-2 sm:space-y-3">
-          <CutoutHeading
-            text="Protection & Support"
-            sizeClass="text-[clamp(1.6rem,6.2vw,3rem)]"
-          />
-          <p className="text-base sm:text-lg font-bold leading-relaxed text-[#2F2F2F]/85">
-            Practical guidance and resources built around the core challenges faced by online freelancers in Naga City.
-          </p>
-        </div>
-
+      <div className="relative z-10">
         {/* 4 Challenges Addressed Chips */}
         <ul
           aria-label="Freelancing challenges addressed"
-          className="no-scrollbar mt-4 sm:mt-5 -mx-4 px-4 py-1 flex flex-nowrap items-center gap-2.5 overflow-x-auto snap-x snap-mandatory md:mx-0 md:px-0 md:py-0 md:flex-wrap md:overflow-visible"
+          className="no-scrollbar -mx-4 px-4 py-1 flex flex-nowrap items-center gap-2.5 overflow-x-auto snap-x snap-mandatory md:mx-0 md:px-0 md:py-0 md:flex-wrap md:overflow-visible"
         >
           {CHALLENGES_ADDRESSED.map((challenge) => (
             <li
@@ -124,7 +110,7 @@ export const ProtectionSupportSection: React.FC = () => {
         <div
           ref={cardsScrollRef}
           onScroll={handleCardsScroll}
-          className="no-scrollbar mt-5 sm:mt-8 -mx-4 px-4 pb-2 flex flex-nowrap items-stretch gap-4 overflow-x-auto snap-x snap-mandatory md:mx-0 md:px-0 md:grid md:grid-cols-2 min-[1200px]:grid-cols-4 md:gap-5 min-[1200px]:gap-4 md:overflow-visible md:pr-1 md:pb-1"
+          className="no-scrollbar mt-5 sm:mt-7 -mx-4 px-4 pb-2 flex flex-nowrap items-stretch gap-4 overflow-x-auto snap-x snap-mandatory md:mx-0 md:px-0 md:grid md:grid-cols-2 min-[1200px]:grid-cols-4 md:gap-5 min-[1200px]:gap-4 md:overflow-visible md:pr-1 md:pb-1"
         >
           {ALL_CORE_CARDS.map((card, idx) => (
             <motion.article
@@ -151,9 +137,9 @@ export const ProtectionSupportSection: React.FC = () => {
                   >
                     {CARD_ICONS[card.iconName]}
                   </div>
-                  <h3 className="font-display text-[19px] sm:text-xl min-[1200px]:text-[19px] text-[#2F2F2F] leading-snug">
+                  <h2 className="font-display text-[19px] sm:text-xl min-[1200px]:text-[19px] text-[#2F2F2F] leading-snug">
                     {card.title}
-                  </h3>
+                  </h2>
                   <p className="text-[15px] font-semibold leading-relaxed text-[#2F2F2F]">
                     {card.description}
                   </p>
@@ -183,9 +169,9 @@ export const ProtectionSupportSection: React.FC = () => {
         {/* Freelancer Protection & Support Program (Mobile two-tab segmented control; Desktop two columns) */}
         <div className="mt-6 sm:mt-10 border-t-2 border-dashed border-[#2F2F2F]/20 pt-6 sm:pt-8">
           <div className="space-y-1.5">
-            <h3 className="font-display text-xl sm:text-2xl text-[#2F2F2F]">
+            <h2 className="font-display text-xl sm:text-2xl text-[#2F2F2F]">
               {PROPOSED_ENHANCEMENTS.heading}
-            </h3>
+            </h2>
             <p className="text-base font-semibold text-[#2F2F2F]/80">
               {PROPOSED_ENHANCEMENTS.subtitle}
             </p>
@@ -229,14 +215,14 @@ export const ProtectionSupportSection: React.FC = () => {
                   key={column.id}
                   className={`${isActiveTab ? 'block' : 'hidden md:block'} min-w-0 space-y-2.5 sm:space-y-3`}
                 >
-                  <h4 className="hidden md:flex items-center gap-2 font-display text-lg text-[#1F5FBF]">
+                  <h3 className="hidden md:flex items-center gap-2 font-display text-lg text-[#1F5FBF]">
                     {column.id === 'protection-services' ? (
                       <Shield className="h-5 w-5 shrink-0" />
                     ) : (
                       <Users className="h-5 w-5 shrink-0" />
                     )}
                     <span>{column.heading}</span>
-                  </h4>
+                  </h3>
 
                   <ul className="space-y-2.5 overflow-visible">
                     {column.items.map((item, idx) => {
@@ -281,8 +267,6 @@ export const ProtectionSupportSection: React.FC = () => {
           </div>
         </div>
       </div>
-
-      <WavyDivider fill="#F6F5F1" className="mt-8 sm:mt-12" />
-    </section>
+    </div>
   );
 };
