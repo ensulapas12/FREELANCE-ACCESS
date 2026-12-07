@@ -51,8 +51,10 @@ export const PartnersSection: React.FC = () => {
     PARTNER_AGENCIES.find((p) => p.id === partnerIdParam) ?? null;
 
   const [sheetDragY, setSheetDragY] = useState(0);
+  const [showScrollFade, setShowScrollFade] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const modalRef = useRef<HTMLDivElement | null>(null);
+  const scrollBodyRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const didTouchSwipeRef = useRef(false);
@@ -60,6 +62,15 @@ export const PartnersSection: React.FC = () => {
   const sheetDragStartYRef = useRef<number | null>(null);
   const pushedModalEntryRef = useRef(false);
   const wasOpenRef = useRef(false);
+
+  const updateScrollFade = useCallback(() => {
+    const el = scrollBodyRef.current;
+    if (!el) {
+      setShowScrollFade(false);
+      return;
+    }
+    setShowScrollFade(el.scrollHeight - el.scrollTop - el.clientHeight > 6);
+  }, []);
 
   const { scrollRef, activeIndex, handleScroll, scrollToIndex } = useSwipeCarousel(
     PARTNER_AGENCIES.length
@@ -179,9 +190,44 @@ export const PartnersSection: React.FC = () => {
     };
   }, [selectedPartner, closePartnerModal]);
 
-  // Mobile-only swipe-down on drag handle; never runs or captures on mouse input
+  // Show bottom scroll fade only when scrollable body content remains below
+  useEffect(() => {
+    if (!selectedPartner) {
+      setShowScrollFade(false);
+      return;
+    }
+
+    const el = scrollBodyRef.current;
+    if (!el) return;
+    el.scrollTop = 0;
+
+    const rafId = window.requestAnimationFrame(updateScrollFade);
+    const settleTimer = window.setTimeout(updateScrollFade, 60);
+    window.addEventListener('resize', updateScrollFade);
+
+    let observer: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      observer = new ResizeObserver(updateScrollFade);
+      observer.observe(el);
+    }
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(settleTimer);
+      window.removeEventListener('resize', updateScrollFade);
+      observer?.disconnect();
+    };
+  }, [selectedPartner, updateScrollFade]);
+
+  // Tablet-sheet (640-767px) swipe-down on drag handle; disabled on mobile full-screen (<640px) and desktop (>=768px)
   const handleHeaderPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'mouse' || window.innerWidth >= 768) return;
+    if (
+      e.pointerType === 'mouse' ||
+      window.innerWidth < 640 ||
+      window.innerWidth >= 768
+    ) {
+      return;
+    }
     if ((e.target as HTMLElement).closest('button, a')) return;
     sheetDragStartYRef.current = e.clientY;
     e.currentTarget.setPointerCapture(e.pointerId);
@@ -223,27 +269,27 @@ export const PartnersSection: React.FC = () => {
               }
               className="partner-modal-dialog"
             >
-              {/* Sticky Compact Header (<=110px tall on mobile; drag handle supports mobile swipe-down close) */}
+              {/* Pinned Compact Header */}
               <div
                 onPointerDown={handleHeaderPointerDown}
                 onPointerMove={handleHeaderPointerMove}
                 onPointerUp={handleHeaderPointerUp}
                 onPointerCancel={handleHeaderPointerUp}
-                className="shrink-0 bg-white touch-none md:touch-auto"
+                className="partner-modal-header relative z-10 shrink-0 bg-white sm:touch-none md:touch-auto"
               >
                 <div
-                  className="h-2 md:h-3 w-full border-b-2 border-[#2F2F2F]"
+                  className="h-2 md:h-2.5 w-full border-b-2 border-[#2F2F2F]"
                   style={{ backgroundColor: selectedPartner.accentColor }}
                 />
 
                 <div
                   aria-hidden="true"
-                  className="md:hidden mx-auto mt-2 mb-0.5 h-1 w-9 rounded-full bg-[#2F2F2F]/30"
+                  className="hidden sm:block md:hidden mx-auto mt-2 mb-0.5 h-1 w-9 rounded-full bg-[#2F2F2F]/30"
                 />
 
-                <div className="flex items-start justify-between gap-2.5 md:gap-3 border-b-2 border-[#2F2F2F]/12 px-4 py-2 md:px-6 md:pt-5 md:pb-4">
+                <div className="flex items-start justify-between gap-2.5 md:gap-3 border-b-2 border-[#2F2F2F]/12 px-4 py-2 sm:py-2.5 md:px-6 md:pt-3.5 md:pb-3">
                   <div className="flex items-start gap-2.5 md:gap-3.5 min-w-0 flex-1">
-                    <div className="flex h-10 w-10 md:h-14 md:w-14 shrink-0 items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-white p-1 md:p-1.5 shadow-[2px_2px_0_#2F2F2F]">
+                    <div className="flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-white p-1 md:p-1.5 shadow-[2px_2px_0_#2F2F2F]">
                       <img
                         src={selectedPartner.logoUrl}
                         alt={selectedPartner.logoAlt}
@@ -261,7 +307,7 @@ export const PartnersSection: React.FC = () => {
                       </span>
                       <h2
                         id="partner-modal-title"
-                        className="mt-1 md:mt-2 font-display text-[17px] leading-[1.25] line-clamp-2 md:line-clamp-none md:text-2xl md:leading-tight text-[#2F2F2F] break-words"
+                        className="mt-1 md:mt-1.5 font-display text-[17px] leading-[1.25] line-clamp-2 md:line-clamp-none md:text-2xl md:leading-tight text-[#2F2F2F] break-words"
                       >
                         {selectedPartner.modalTitle}
                       </h2>
@@ -278,33 +324,37 @@ export const PartnersSection: React.FC = () => {
                     aria-label="Close modal"
                     className="-mr-1 -mt-0.5 md:mr-0 md:mt-0 inline-flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#1F5FBF]"
                   >
-                    <span className="inline-flex h-10 w-10 md:h-11 md:w-11 items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#F6F5F1] text-[#2F2F2F] transition-colors hover:bg-[#FFC93C] active:scale-[0.96]">
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#F6F5F1] text-[#2F2F2F] transition-colors hover:bg-[#FFC93C] active:scale-[0.96]">
                       <X className="h-[18px] w-[18px] md:h-5 md:w-5" />
                     </span>
                   </button>
                 </div>
               </div>
 
-              {/* Scrollable Body Wrapper with Slim Visible Scrollbar & Soft Bottom Scroll Cue Fade */}
-              <div className="relative flex flex-1 min-h-0 flex-col bg-white">
-                <div className="partner-scroll-area flex-1 min-h-0 overflow-y-auto overscroll-contain bg-white p-4 pb-7 md:px-6 md:py-5 space-y-3.5 md:space-y-5">
+              {/* Strictly Clipped Scrollable Body Wrapper with Dynamic Bottom Scroll Cue Fade */}
+              <div className="relative flex flex-1 min-h-0 flex-col overflow-hidden bg-white">
+                <div
+                  ref={scrollBodyRef}
+                  onScroll={updateScrollFade}
+                  className="partner-scroll-area flex-1 min-h-0 overflow-y-auto overscroll-contain bg-white p-4 pb-7 md:px-6 md:py-3.5 space-y-3 md:space-y-3.5"
+                >
                   {/* Intro Line */}
-                  <p className="text-[15px] leading-[1.45] md:text-base md:leading-relaxed font-semibold text-[#2F2F2F]/85">
+                  <p className="text-[15px] leading-[1.45] md:text-base md:leading-snug font-semibold text-[#2F2F2F]/85">
                     {selectedPartner.modalIntro}
                   </p>
 
                   {/* Body Order: Recommended Next Steps, What to Prepare, Official Channel / Local Access & Desk */}
-                  <div className="grid grid-cols-1 gap-3.5 md:gap-5 md:grid-cols-12">
+                  <div className="grid grid-cols-1 gap-3 md:gap-4 md:grid-cols-12">
                     {/* Recommended Next Steps */}
-                    <div className="md:col-span-7 space-y-2 md:space-y-3 min-w-0">
+                    <div className="md:col-span-7 space-y-2 min-w-0">
                       <h3 className="font-display text-base md:text-lg text-[#2F2F2F]">
                         Recommended Next Steps
                       </h3>
-                      <ol className="space-y-2 md:space-y-2.5">
+                      <ol className="space-y-2">
                         {selectedPartner.steps.map((stepText, stepIdx) => (
                           <li
                             key={stepText}
-                            className="flex w-full min-w-0 items-start gap-[10px] md:gap-3 rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] bg-[#F6F5F1] px-3 py-[10px] md:p-[14px]"
+                            className="flex w-full min-w-0 items-start gap-[10px] md:gap-3 rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] bg-[#F6F5F1] px-3 py-[10px] md:px-3.5 md:py-2.5"
                           >
                             <span className="inline-flex h-6 w-6 md:h-7 md:w-7 shrink-0 items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#FFC93C] font-display text-xs md:text-sm text-[#2F2F2F]">
                               {stepIdx + 1}
@@ -318,12 +368,12 @@ export const PartnersSection: React.FC = () => {
                     </div>
 
                     {/* What to Prepare + Official Channel / Local Access & Desk */}
-                    <div className="md:col-span-5 space-y-3 min-w-0">
-                      <div className="rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] bg-[#FFF4CC] p-3 md:p-4 space-y-1.5 md:space-y-2.5">
+                    <div className="md:col-span-5 space-y-2.5 min-w-0">
+                      <div className="rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] bg-[#FFF4CC] p-3 md:p-3.5 space-y-1.5 md:space-y-2">
                         <h3 className="font-display text-sm md:text-base text-[#2F2F2F]">
                           What to Prepare
                         </h3>
-                        <ul className="space-y-1.5 md:space-y-2 text-[14px] font-bold leading-snug text-[#2F2F2F]">
+                        <ul className="space-y-1.5 text-[14px] md:text-[13.5px] font-bold leading-snug text-[#2F2F2F]">
                           <li className="flex items-start gap-2">
                             <span className="mt-0.5 inline-flex h-4 w-4 md:h-5 md:w-5 shrink-0 items-center justify-center rounded-full border border-[#2F2F2F] bg-[#1E9E4A] text-white">
                               <Check className="h-2.5 w-2.5 md:h-3 md:w-3" />
@@ -352,25 +402,25 @@ export const PartnersSection: React.FC = () => {
                       </div>
 
                       {selectedPartner.isHub ? (
-                        <div className="rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] bg-[#EAF4FC] p-3 md:p-4 space-y-1.5 md:space-y-2.5">
+                        <div className="rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] bg-[#EAF4FC] p-3 md:p-3.5 space-y-1.5 md:space-y-2">
                           <h3 className="font-display text-sm md:text-base text-[#2F2F2F]">
                             Local Access &amp; Desk
                           </h3>
-                          <div className="flex items-start gap-2 text-[14px] font-bold leading-snug text-[#2F2F2F]">
+                          <div className="flex items-start gap-2 text-[14px] md:text-[13.5px] font-bold leading-snug text-[#2F2F2F]">
                             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#E0583A]" />
                             <span className="min-w-0 flex-1">{HUB_DETAILS.address}</span>
                           </div>
-                          <div className="flex items-start gap-2 text-[14px] font-bold leading-snug text-[#2F2F2F]">
+                          <div className="flex items-start gap-2 text-[14px] md:text-[13.5px] font-bold leading-snug text-[#2F2F2F]">
                             <Clock className="mt-0.5 h-4 w-4 shrink-0 text-[#1E9E4A]" />
                             <span className="min-w-0 flex-1">{HUB_DETAILS.hours}</span>
                           </div>
                         </div>
                       ) : (
-                        <div className="rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] bg-[#EAF4FC] p-3 md:p-4 space-y-1.5 md:space-y-2">
+                        <div className="rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] bg-[#EAF4FC] p-3 md:p-3.5 space-y-1.5 md:space-y-2">
                           <h3 className="font-display text-sm md:text-base text-[#2F2F2F]">
                             Official Channel
                           </h3>
-                          <div className="flex items-center gap-2 text-[14px] font-bold text-[#1F5FBF] break-all">
+                          <div className="flex items-center gap-2 text-[14px] md:text-[13.5px] font-bold text-[#1F5FBF] break-all">
                             <Globe className="h-4 w-4 shrink-0 text-[#1F5FBF]" />
                             <span>{selectedPartner.officialDomain}</span>
                           </div>
@@ -381,27 +431,29 @@ export const PartnersSection: React.FC = () => {
 
                   {/* Expected Outcome Yellow Note for SSS, PhilHealth, and Pag-IBIG Fund Only */}
                   {selectedPartner.hasBenefitOutcome && (
-                    <div className="rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] bg-[#FFF4CC] p-3 md:p-3.5 text-[14px] font-bold leading-snug text-[#2F2F2F]">
+                    <div className="rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] bg-[#FFF4CC] p-3 md:p-3 text-[14px] md:text-[13.5px] font-bold leading-snug text-[#2F2F2F]">
                       Expected outcome: Better understanding of SSS, PhilHealth, and Pag-IBIG membership and benefits.
                     </div>
                   )}
                 </div>
 
-                {/* Soft Bottom Scroll Fade Cue */}
+                {/* Soft Bottom Scroll Fade Cue (visible only while more content remains below) */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-7 bg-gradient-to-t from-white via-white/85 to-transparent"
+                  className={`pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white via-white/90 to-transparent transition-opacity duration-150 ${
+                    showScrollFade ? 'opacity-100' : 'opacity-0'
+                  }`}
                 />
               </div>
 
-              {/* Sticky Compact Footer: 1 Row of Two Equal Buttons on Mobile (<=64px); Full 3-Button Row on Desktop */}
-              <div className="shrink-0 border-t-2 border-dashed border-[#2F2F2F]/15 bg-white px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:px-6 md:py-4">
-                <div className="grid grid-cols-2 md:flex md:flex-row md:flex-wrap items-stretch md:items-center md:justify-end gap-2 md:gap-3">
+              {/* Pinned Footer: compact mobile buttons (40px, 6px gaps, 8px sides, 10px+safe-area bottom); unchanged on desktop */}
+              <div className="partner-modal-footer relative z-10 shrink-0 border-t-2 border-dashed border-[#2F2F2F]/15 bg-white px-2 pt-2 pb-[calc(10px+env(safe-area-inset-bottom))] sm:px-4 sm:pt-2.5 sm:pb-[max(0.5rem,env(safe-area-inset-bottom))] md:px-6 md:py-3">
+                <div className="grid grid-cols-2 gap-1.5 sm:gap-2 md:flex md:flex-row md:flex-wrap items-stretch md:items-center md:justify-end md:gap-3">
                   <a
                     href={selectedPartner.officialUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] w-full md:w-auto items-center justify-center gap-1.5 md:gap-2 rounded-full border-2 border-[#2F2F2F] bg-[#FFF4CC] px-2.5 md:px-5 py-2 md:py-2.5 text-[13px] md:text-xs font-bold md:font-black normal-case md:uppercase md:tracking-wide text-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F] transition-colors hover:bg-[#FFC93C] active:scale-[0.96] whitespace-nowrap"
+                    className="order-2 col-span-1 sm:order-1 md:w-auto inline-flex min-h-[40px] sm:min-h-[44px] min-w-0 w-full items-center justify-center gap-1.5 md:gap-2 rounded-full border-2 border-[#2F2F2F] bg-[#FFF4CC] px-2 sm:px-2.5 md:px-5 py-1.5 md:py-2.5 text-center text-[13px] md:text-xs font-bold md:font-black normal-case md:uppercase md:tracking-wide text-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F] transition-colors hover:bg-[#FFC93C] active:scale-[0.96] whitespace-nowrap"
                   >
                     <span className="md:hidden">Official website</span>
                     <span className="hidden md:inline">Visit official website</span>
@@ -412,7 +464,7 @@ export const PartnersSection: React.FC = () => {
                     href={HUB_REGISTRATION_URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] w-full md:w-auto items-center justify-center gap-1.5 md:gap-2 rounded-full border-2 border-[#2F2F2F] bg-[#1E9E4A] px-2.5 md:px-5 py-2 md:py-2.5 text-[13px] md:text-xs font-bold md:font-black normal-case md:uppercase md:tracking-wide text-white shadow-[2px_2px_0_#2F2F2F] transition-colors hover:bg-[#17803b] active:scale-[0.96] whitespace-nowrap"
+                    className="order-1 col-span-2 sm:order-2 sm:col-span-1 md:w-auto inline-flex min-h-[40px] sm:min-h-[44px] min-w-0 w-full items-center justify-center gap-1.5 md:gap-2 rounded-full border-2 border-[#2F2F2F] bg-[#1E9E4A] px-2.5 md:px-5 py-1.5 md:py-2.5 text-center text-[13px] md:text-xs font-bold md:font-black normal-case md:uppercase md:tracking-wide text-white shadow-[2px_2px_0_#2F2F2F] transition-colors hover:bg-[#17803b] active:scale-[0.96] whitespace-nowrap"
                   >
                     <span>Register at the Hub</span>
                     <ExternalLink className="hidden md:inline-block h-3.5 w-3.5 shrink-0" />
@@ -421,7 +473,7 @@ export const PartnersSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={closePartnerModal}
-                    className="hidden md:inline-flex min-h-[44px] w-auto cursor-pointer items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-[#2F2F2F] px-5 py-2.5 text-xs font-black uppercase tracking-wide text-white shadow-[2px_2px_0_#FFC93C] transition-colors hover:bg-[#444444] active:scale-[0.96] whitespace-nowrap"
+                    className="order-3 col-span-1 sm:hidden md:inline-flex md:order-3 md:w-auto inline-flex min-h-[40px] sm:min-h-[44px] min-w-0 w-full cursor-pointer items-center justify-center rounded-full border-2 border-[#2F2F2F] bg-white px-2.5 md:px-5 py-1.5 md:py-2.5 text-[13px] md:text-xs font-bold md:font-black normal-case md:uppercase md:tracking-wide text-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F] transition-colors hover:bg-[#F6F5F1] md:bg-[#2F2F2F] md:text-white md:shadow-[2px_2px_0_#FFC93C] md:hover:bg-[#444444] active:scale-[0.96] whitespace-nowrap"
                   >
                     Close
                   </button>

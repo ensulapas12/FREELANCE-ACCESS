@@ -9,9 +9,8 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react';
-import { motion } from 'motion/react';
 import { EXPLORE_TILES } from '../data/routesData';
-import { CutoutHeading, WavyDivider, useDesktopMotion } from './PosterPrimitives';
+import { CutoutHeading, WavyDivider } from './PosterPrimitives';
 
 const TILE_ICONS = {
   ShieldCheck: <ShieldCheck className="h-5 w-5 md:h-6 md:w-6" />,
@@ -23,8 +22,6 @@ const TILE_ICONS = {
 };
 
 export const ExploreProgramSection: React.FC = () => {
-  const desktopMotion = useDesktopMotion();
-
   return (
     <section
       aria-labelledby="explore-program-heading"
@@ -38,72 +35,58 @@ export const ExploreProgramSection: React.FC = () => {
           />
         </div>
 
-        {/* Uniform 6-card grid: 1 col mobile, 2 cols tablet, 3 equal cols desktop (2 rows of 3) */}
-        <div className="mt-4 sm:mt-7 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
-          {EXPLORE_TILES.map((tile, idx) => (
-            <motion.div
+        {/* Uniform 6-card grid: 1 col mobile, 2 cols tablet, 3 equal cols desktop (2 rows of 3); pr-1 pb-1 prevents 4px drop-shadow clipping */}
+        <div className="mt-4 sm:mt-7 grid grid-cols-1 items-stretch gap-4 pr-1 pb-1 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+          {EXPLORE_TILES.map((tile) => (
+            <Link
               key={tile.path}
-              initial={false}
-              whileInView={desktopMotion ? { y: [10, 0], scale: [0.97, 1] } : undefined}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{
-                type: 'spring',
-                stiffness: 320,
-                damping: 22,
-                delay: desktopMotion ? idx * 0.045 : 0,
-              }}
-              whileHover={desktopMotion ? { y: -5 } : undefined}
-              className="h-full"
+              to={tile.path}
+              className="group desktop-card-tilt flex h-full min-w-0 flex-col overflow-hidden rounded-2xl sm:rounded-[24px] border-[2.5px] border-[#2F2F2F] bg-white shadow-[4px_4px_0_#2F2F2F] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1F5FBF]"
             >
-              <Link
-                to={tile.path}
-                className="group desktop-card-tilt flex h-full flex-col overflow-hidden rounded-2xl sm:rounded-[24px] border-[2.5px] border-[#2F2F2F] bg-white shadow-[4px_4px_0_#2F2F2F] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#1F5FBF]"
-              >
-                {/* Colored Top Bar */}
-                <div
-                  className="h-1.5 md:h-2.5 w-full shrink-0 border-b-2 border-[#2F2F2F]"
-                  style={{ backgroundColor: tile.accentColor }}
-                />
+              {/* Colored Top Bar */}
+              <div
+                className="h-1.5 md:h-2.5 w-full shrink-0 border-b-2 border-[#2F2F2F]"
+                style={{ backgroundColor: tile.accentColor }}
+              />
 
-                {/* Identical Card Layout across all 6 tiles */}
-                <div className="flex flex-1 items-center gap-3 p-3.5 md:flex-col md:items-stretch md:justify-between md:gap-4 md:p-5">
-                  <div className="flex min-w-0 flex-1 items-center gap-3 md:flex-col md:items-start md:gap-3">
-                    <div
-                      className="flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F]"
-                      style={{
-                        backgroundColor: tile.iconBgColor,
-                        color: tile.iconColor,
-                      }}
-                    >
-                      {TILE_ICONS[tile.iconName]}
-                    </div>
-
-                    <div className="min-w-0 flex-1 space-y-0.5 md:space-y-1.5">
-                      <h2 className="font-display text-lg md:text-xl text-[#2F2F2F] leading-snug">
-                        {tile.title}
-                      </h2>
-                      <p className="text-[13px] md:text-[15px] font-semibold leading-snug md:leading-relaxed text-[#2F2F2F]/80 line-clamp-1 md:line-clamp-none">
-                        {tile.intro}
-                      </p>
-                    </div>
+              {/* Identical Card Layout across all 6 tiles */}
+              <div className="flex flex-1 items-center gap-3 p-3.5 md:flex-col md:items-stretch md:justify-between md:gap-4 md:p-5">
+                <div className="flex min-w-0 flex-1 items-center gap-3 md:flex-col md:items-start md:gap-3">
+                  <div
+                    className="flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F]"
+                    style={{
+                      backgroundColor: tile.iconBgColor,
+                      color: tile.iconColor,
+                    }}
+                  >
+                    {TILE_ICONS[tile.iconName]}
                   </div>
 
-                  {/* Pinned Open Action Footer */}
-                  <div className="flex shrink-0 items-center justify-end md:border-t md:border-[#2F2F2F]/15 md:pt-3 md:justify-between">
-                    <span className="hidden md:inline text-xs font-black uppercase tracking-wider text-[#2F2F2F]">
-                      Open
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="inline-flex items-center gap-1 rounded-full border-2 border-[#2F2F2F] bg-[#FFC93C] px-2.5 py-1 md:px-3 md:py-1 text-[12px] font-black uppercase tracking-wider text-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F] transition-transform duration-150 md:group-hover:translate-x-0.5"
-                    >
-                      <span className="md:hidden">Open</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
+                  <div className="min-w-0 flex-1 space-y-0.5 md:space-y-1.5">
+                    <h2 className="font-display text-lg md:text-xl text-[#2F2F2F] leading-snug">
+                      {tile.title}
+                    </h2>
+                    <p className="text-[13px] md:text-[15px] font-semibold leading-snug md:leading-relaxed text-[#2F2F2F]/80 line-clamp-1 md:line-clamp-none">
+                      {tile.intro}
+                    </p>
                   </div>
                 </div>
-              </Link>
-            </motion.div>
+
+                {/* Pinned Open Action Footer */}
+                <div className="flex shrink-0 items-center justify-end md:border-t md:border-[#2F2F2F]/15 md:pt-3 md:justify-between">
+                  <span className="hidden md:inline text-xs font-black uppercase tracking-wider text-[#2F2F2F]">
+                    Open
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex items-center gap-1 rounded-full border-2 border-[#2F2F2F] bg-[#FFC93C] px-2.5 py-1 md:px-3 md:py-1 text-[12px] font-black uppercase tracking-wider text-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F] transition-transform duration-150 md:group-hover:translate-x-0.5"
+                  >
+                    <span className="md:hidden">Open</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+              </div>
+            </Link>
           ))}
         </div>
       </div>
