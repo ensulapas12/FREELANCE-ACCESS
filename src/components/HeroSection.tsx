@@ -1,6 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, ExternalLink } from 'lucide-react';
 import {
   motion,
   useInView,
@@ -12,7 +10,6 @@ import {
   HERO_POLAROIDS,
   HERO_ROTATING_PHRASES,
   HeroPolaroidItem,
-  HUB_REGISTRATION_URL,
   PARTNER_AGENCIES,
   SITE_META,
 } from '../data/programData';
@@ -224,7 +221,7 @@ export const HeroSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Soft Cream Tagline + Short Description + Two Full-Width Stacked Mobile Buttons */}
+        {/* Soft Cream Tagline + Short Description */}
         <div className="mx-auto mt-3 sm:mt-5 max-w-3xl rounded-[24px] sm:rounded-[28px] border-[2.5px] border-[#2F2F2F] bg-[#FFF4CC] p-4 sm:p-7 shadow-[4px_4px_0_#2F2F2F]">
           <p className="text-[17px] sm:text-xl font-black leading-snug text-[#2F2F2F]">
             {SITE_META.tagline}
@@ -232,29 +229,9 @@ export const HeroSection: React.FC = () => {
           <p className="mx-auto mt-2 max-w-2xl text-base font-bold leading-relaxed text-[#2F2F2F]/90">
             {SITE_META.whatIsShort}
           </p>
-
-          <div className="mt-4 sm:mt-5 flex flex-col md:flex-row items-stretch md:items-center justify-center gap-3">
-            <a
-              href={HUB_REGISTRATION_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[48px] md:min-h-[44px] w-full md:w-auto items-center justify-center gap-2 rounded-full border-2 border-[#2F2F2F] bg-[#1F5FBF] px-3.5 sm:px-6 py-3 text-[13px] sm:text-sm font-black uppercase tracking-wide text-white shadow-[3px_3px_0_#2F2F2F] transition-transform duration-150 hover:bg-[#1E9E4A] active:scale-[0.96] whitespace-nowrap"
-            >
-              <span>Register at the Hub</span>
-              <ExternalLink className="h-4 w-4 shrink-0" />
-            </a>
-
-            <Link
-              to="/protection-support"
-              className="inline-flex min-h-[48px] md:min-h-[44px] w-full md:w-auto items-center justify-center gap-2 rounded-full border-2 border-[#2F2F2F] bg-white px-3.5 sm:px-6 py-3 text-[13px] sm:text-sm font-black uppercase tracking-wide text-[#2F2F2F] shadow-[3px_3px_0_#2F2F2F] transition-transform duration-150 hover:bg-[#EAF4FC] active:scale-[0.96] whitespace-nowrap"
-            >
-              <span>See Protection &amp; Support</span>
-              <ArrowRight className="h-4 w-4 shrink-0" />
-            </Link>
-          </div>
         </div>
 
-        {/* Below Buttons: Mobile shows centered Prism + 3-photo swipe row; Desktop/Tablet keeps 3-part floating Collage */}
+        {/* Below Hero Card: Mobile shows centered Prism + 3-photo swipe row; Desktop/Tablet keeps 3-part floating Collage */}
         <div
           onPointerMove={handleCollageMove}
           onPointerLeave={handleCollageLeave}

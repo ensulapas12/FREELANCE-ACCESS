@@ -18,6 +18,31 @@ import {
 } from '../data/programData';
 import { MobileCarouselDots, useSwipeCarousel } from './MobileCarouselDots';
 
+const renderPartnerStep = (stepText: string): React.ReactNode => {
+  const target = HUB_DETAILS.registerDisplayUrl;
+  const index = stepText.indexOf(target);
+  if (index === -1) return stepText;
+
+  const before = stepText.slice(0, index);
+  const after = stepText.slice(index + target.length);
+
+  return (
+    <>
+      {before}
+      <a
+        href={HUB_REGISTRATION_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        onClick={(e) => e.stopPropagation()}
+        className="rounded-sm text-[#1F5FBF] underline decoration-2 underline-offset-2 transition-colors hover:text-[#1E9E4A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1F5FBF]"
+      >
+        {target}
+      </a>
+      {after}
+    </>
+  );
+};
+
 export const PartnersSection: React.FC = () => {
   const { search } = useLocation();
   const navigate = useNavigate();
@@ -285,7 +310,7 @@ export const PartnersSection: React.FC = () => {
                               {stepIdx + 1}
                             </span>
                             <span className="min-w-0 flex-1 text-[14.5px] md:text-sm font-bold leading-snug text-[#2F2F2F]">
-                              {stepText}
+                              {renderPartnerStep(stepText)}
                             </span>
                           </li>
                         ))}
