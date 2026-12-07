@@ -96,7 +96,6 @@ export const EXPLORE_TILES = [
     iconBgColor: '#1F5FBF',
     iconColor: '#FFFFFF',
     iconName: 'ShieldCheck' as const,
-    featured: true,
   },
   {
     path: '/services',
@@ -107,7 +106,6 @@ export const EXPLORE_TILES = [
     iconBgColor: '#1E9E4A',
     iconColor: '#FFFFFF',
     iconName: 'Laptop' as const,
-    featured: false,
   },
   {
     path: '/partners',
@@ -118,7 +116,6 @@ export const EXPLORE_TILES = [
     iconBgColor: '#E8655A',
     iconColor: '#FFFFFF',
     iconName: 'Handshake' as const,
-    featured: false,
   },
   {
     path: '/how-it-works',
@@ -129,7 +126,6 @@ export const EXPLORE_TILES = [
     iconBgColor: '#8AD3F4',
     iconColor: '#2F2F2F',
     iconName: 'Compass' as const,
-    featured: false,
   },
   {
     path: '/join',
@@ -140,7 +136,6 @@ export const EXPLORE_TILES = [
     iconBgColor: '#1F5FBF',
     iconColor: '#FFFFFF',
     iconName: 'Users' as const,
-    featured: false,
   },
   {
     path: '/visit-the-hub',
@@ -151,6 +146,5 @@ export const EXPLORE_TILES = [
     iconBgColor: '#FFC93C',
     iconColor: '#2F2F2F',
     iconName: 'MapPin' as const,
-    featured: false,
   },
 ];

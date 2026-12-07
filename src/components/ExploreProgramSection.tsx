@@ -38,8 +38,8 @@ export const ExploreProgramSection: React.FC = () => {
           />
         </div>
 
-        {/* 6 Sticker Tiles: 1 col compact (~88px) on mobile, 2 cols on tablet, 3 cols (Protection & Support spanning 2) on desktop */}
-        <div className="mt-4 sm:mt-7 grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        {/* Uniform 6-card grid: 1 col mobile, 2 cols tablet, 3 equal cols desktop (2 rows of 3) */}
+        <div className="mt-4 sm:mt-7 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {EXPLORE_TILES.map((tile, idx) => (
             <motion.div
               key={tile.path}
@@ -53,7 +53,7 @@ export const ExploreProgramSection: React.FC = () => {
                 delay: desktopMotion ? idx * 0.045 : 0,
               }}
               whileHover={desktopMotion ? { y: -5 } : undefined}
-              className={tile.featured ? 'md:col-span-2 lg:col-span-2' : ''}
+              className="h-full"
             >
               <Link
                 to={tile.path}
@@ -65,45 +65,30 @@ export const ExploreProgramSection: React.FC = () => {
                   style={{ backgroundColor: tile.accentColor }}
                 />
 
-                {/* Compact horizontal tile on mobile (~88px); spacious vertical sticker card on tablet/desktop */}
+                {/* Identical Card Layout across all 6 tiles */}
                 <div className="flex flex-1 items-center gap-3 p-3.5 md:flex-col md:items-stretch md:justify-between md:gap-4 md:p-5">
                   <div className="flex min-w-0 flex-1 items-center gap-3 md:flex-col md:items-start md:gap-3">
-                    <div className="flex shrink-0 items-center gap-2.5 md:w-full md:justify-between">
-                      <div
-                        className="flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F]"
-                        style={{
-                          backgroundColor: tile.iconBgColor,
-                          color: tile.iconColor,
-                        }}
-                      >
-                        {TILE_ICONS[tile.iconName]}
-                      </div>
-
-                      {tile.featured && (
-                        <span className="hidden md:inline-flex items-center rounded-full border-2 border-[#2F2F2F] bg-[#FFC93C] px-3 py-0.5 text-xs font-black uppercase tracking-wider text-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F]">
-                          Start here
-                        </span>
-                      )}
+                    <div
+                      className="flex h-10 w-10 md:h-12 md:w-12 shrink-0 items-center justify-center rounded-xl md:rounded-2xl border-2 border-[#2F2F2F] shadow-[2px_2px_0_#2F2F2F]"
+                      style={{
+                        backgroundColor: tile.iconBgColor,
+                        color: tile.iconColor,
+                      }}
+                    >
+                      {TILE_ICONS[tile.iconName]}
                     </div>
 
                     <div className="min-w-0 flex-1 space-y-0.5 md:space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="font-display text-lg md:text-xl text-[#2F2F2F] leading-snug">
-                          {tile.title}
-                        </h2>
-                        {tile.featured && (
-                          <span className="md:hidden inline-flex items-center rounded-full border border-[#2F2F2F] bg-[#FFC93C] px-2 py-0.5 text-[11px] font-black uppercase tracking-wider text-[#2F2F2F]">
-                            Start here
-                          </span>
-                        )}
-                      </div>
+                      <h2 className="font-display text-lg md:text-xl text-[#2F2F2F] leading-snug">
+                        {tile.title}
+                      </h2>
                       <p className="text-[13px] md:text-[15px] font-semibold leading-snug md:leading-relaxed text-[#2F2F2F]/80 line-clamp-1 md:line-clamp-none">
                         {tile.intro}
                       </p>
                     </div>
                   </div>
 
-                  {/* Open Action Arrow */}
+                  {/* Pinned Open Action Footer */}
                   <div className="flex shrink-0 items-center justify-end md:border-t md:border-[#2F2F2F]/15 md:pt-3 md:justify-between">
                     <span className="hidden md:inline text-xs font-black uppercase tracking-wider text-[#2F2F2F]">
                       Open
